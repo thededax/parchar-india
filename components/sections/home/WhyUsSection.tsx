@@ -10,59 +10,66 @@ export default function WhyUsSection() {
   const pinRef     = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const section = sectionRef.current
-      const pin     = pinRef.current
-      if (!section || !pin) return
+    let ctx: gsap.Context;
+    const timeout = setTimeout(() => {
+      ctx = gsap.context(() => {
+        const section = sectionRef.current
+        const pin     = pinRef.current
+        if (!section || !pin) return
 
-      const items = gsap.utils.toArray<HTMLElement>('.why-item')
-      const totalItems = items.length
+        const items = gsap.utils.toArray<HTMLElement>('.why-item')
+        const totalItems = items.length
 
-      // Pin the section for totalItems * 100vh of scroll
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top top',
-        end: `+=${totalItems * 100}%`,
-        pin: true,
-        pinSpacing: true,
-        scrub: 0.5,
-        onUpdate: (self) => {
-          const progress = self.progress
-          const activeIndex = Math.min(
-            Math.floor(progress * totalItems),
-            totalItems - 1
-          )
+        // Pin the section for totalItems * 100vh of scroll
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top top',
+          end: `+=${totalItems * 100}%`,
+          pin: true,
+          pinSpacing: true,
+          scrub: 0.5,
+          onUpdate: (self) => {
+            const progress = self.progress
+            const activeIndex = Math.min(
+              Math.floor(progress * totalItems),
+              totalItems - 1
+            )
 
-          items.forEach((item, i) => {
-            if (i <= activeIndex) {
-              gsap.to(item, {
-                opacity: 1,
-                x: 0,
-                scale: 1,
-                duration: 0.4,
-                ease: 'power2.out',
-              })
-            } else {
-              gsap.to(item, {
-                opacity: 0.15,
-                x: 40,
-                scale: 0.97,
-                duration: 0.4,
-                ease: 'power2.out',
-              })
+            items.forEach((item, i) => {
+              if (i <= activeIndex) {
+                gsap.to(item, {
+                  opacity: 1,
+                  x: 0,
+                  scale: 1,
+                  duration: 0.4,
+                  ease: 'power2.out',
+                })
+              } else {
+                gsap.to(item, {
+                  opacity: 0.15,
+                  x: 40,
+                  scale: 0.97,
+                  duration: 0.4,
+                  ease: 'power2.out',
+                })
+              }
+            })
+
+            // Animate the counter display
+            const counterEl = section.querySelector('.active-counter')
+            if (counterEl) {
+              counterEl.textContent = String(activeIndex + 1).padStart(2, '0')
             }
-          })
+          },
+        })
+        ScrollTrigger.refresh()
+      }, sectionRef)
+    }, 100)
 
-          // Animate the counter display
-          const counterEl = section.querySelector('.active-counter')
-          if (counterEl) {
-            counterEl.textContent = String(activeIndex + 1).padStart(2, '0')
-          }
-        },
-      })
-    }, sectionRef)
-
-    return () => ctx.revert()
+    return () => {
+      clearTimeout(timeout)
+      if (ctx) ctx.revert()
+    }
   }, [])
 
   return (
