@@ -58,18 +58,21 @@ export default function ServicesPageClient() {
   // Hero text animation
   useEffect(() => {
     if (!heroTitleRef.current) return
-    const result = splitTextIntoChars(heroTitleRef.current)
-    gsap.fromTo(result.chars, {
-      y: 80,
-      opacity: 0,
-    }, {
-      y: 0,
-      opacity: 1,
-      stagger: 0.02,
-      duration: 1,
-      ease: 'power4.out',
-      delay: 0.3,
+    const ctx = gsap.context(() => {
+      const result = splitTextIntoChars(heroTitleRef.current!)
+      gsap.fromTo(result.chars, {
+        y: 80,
+        opacity: 0,
+      }, {
+        y: 0,
+        opacity: 1,
+        stagger: 0.02,
+        duration: 1,
+        ease: 'power4.out',
+        delay: 0.3,
+      })
     })
+    return () => ctx.revert()
   }, [])
 
   // Service card scroll animations

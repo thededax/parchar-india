@@ -106,7 +106,7 @@ export default function WhyUsSection() {
           <ul className="flex flex-col gap-8">
             {WHY_US.map((item, i) => (
               <li
-                key={i}
+                key={item.title}
                 className="why-item flex gap-5 relative pl-6 transition-all duration-400"
                 style={{ opacity: 0.15, transform: 'translateX(40px)' }}
               >

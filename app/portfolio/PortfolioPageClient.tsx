@@ -30,16 +30,19 @@ export default function PortfolioPageClient() {
   // Hero text animation
   useEffect(() => {
     if (!heroRef.current) return
-    const result = splitTextIntoChars(heroRef.current)
-    gsap.fromTo(result.chars, {
-      clipPath: 'inset(0 100% 0 0)',
-    }, {
-      clipPath: 'inset(0 0% 0 0)',
-      stagger: 0.02,
-      duration: 0.8,
-      ease: 'power4.inOut',
-      delay: 0.3,
+    const ctx = gsap.context(() => {
+      const result = splitTextIntoChars(heroRef.current!)
+      gsap.fromTo(result.chars, {
+        clipPath: 'inset(0 100% 0 0)',
+      }, {
+        clipPath: 'inset(0 0% 0 0)',
+        stagger: 0.02,
+        duration: 0.8,
+        ease: 'power4.inOut',
+        delay: 0.3,
+      })
     })
+    return () => ctx.revert()
   }, [])
 
   // Horizontal scroll

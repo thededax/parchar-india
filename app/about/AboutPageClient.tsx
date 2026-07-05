@@ -26,12 +26,15 @@ export default function AboutPageClient() {
   // Hero headline clip-path reveal
   useEffect(() => {
     if (!heroRef.current) return
-    gsap.from(heroRef.current, {
-      clipPath: 'inset(0 100% 0 0)',
-      duration: 1.4,
-      ease: 'power4.inOut',
-      delay: 0.3,
+    const ctx = gsap.context(() => {
+      gsap.from(heroRef.current, {
+        clipPath: 'inset(0 100% 0 0)',
+        duration: 1.4,
+        ease: 'power4.inOut',
+        delay: 0.3,
+      })
     })
+    return () => ctx.revert()
   }, [])
 
   // Animated timeline
