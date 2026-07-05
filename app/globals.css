@@ -21,10 +21,8 @@
   --color-charcoal:       #282B2B;
   --color-whatsapp:       #25D366;
 
-  /* Typography */
-  --font-cinzel:    'Cinzel', serif;
-  --font-lato:      'Lato', sans-serif;
-  --font-cormorant: 'Cormorant Garamond', serif;
+  /* Typography — CSS custom properties injected by next/font/google on <html> */
+  /* --font-cinzel, --font-lato, --font-cormorant are set by next/font via class names */
 
   /* Brutalist Design */
   --border-thick:   4px solid var(--color-maroon);
@@ -61,7 +59,7 @@ html {
 body {
   background-color: var(--color-cream);
   color: var(--color-charcoal);
-  font-family: var(--font-lato);
+  font-family: var(--font-lato, 'Lato', sans-serif);
   line-height: 1.7;
   overflow-x: hidden;
   cursor: none;
@@ -179,9 +177,9 @@ body {
 /* ═══════════════════════════════════
    TYPOGRAPHY UTILITIES
    ═══════════════════════════════════ */
-.font-cinzel    { font-family: var(--font-cinzel); }
-.font-lato      { font-family: var(--font-lato); }
-.font-cormorant { font-family: var(--font-cormorant); }
+.font-cinzel    { font-family: var(--font-cinzel, 'Cinzel', serif); }
+.font-lato      { font-family: var(--font-lato, 'Lato', sans-serif); }
+.font-cormorant { font-family: var(--font-cormorant, 'Cormorant Garamond', serif); }
 
 /* ═══════════════════════════════════
    SELECTION COLOR

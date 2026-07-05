@@ -26,12 +26,15 @@ export default function AboutPageClient() {
   // Hero headline clip-path reveal
   useEffect(() => {
     if (!heroRef.current) return
-    gsap.from(heroRef.current, {
-      clipPath: 'inset(0 100% 0 0)',
-      duration: 1.4,
-      ease: 'power4.inOut',
-      delay: 0.3,
-    })
+    const ctx = gsap.context(() => {
+      gsap.from(heroRef.current!, {
+        clipPath: 'inset(0 100% 0 0)',
+        duration: 1.4,
+        ease: 'power4.inOut',
+        delay: 0.3,
+      })
+    }, heroRef)
+    return () => ctx.revert()
   }, [])
 
   // Animated timeline
@@ -102,28 +105,32 @@ export default function AboutPageClient() {
 
   // Word-by-word reveal for Mission & Vision
   useEffect(() => {
-    const setupWordReveal = (el: HTMLElement | null) => {
-      if (!el) return
-      const result = splitTextIntoWords(el)
-      result.words.forEach(word => {
-        word.style.opacity = '0.15'
-        word.classList.add('word-reveal-dim')
-      })
+    const ctx = gsap.context(() => {
+      const setupWordReveal = (el: HTMLElement | null) => {
+        if (!el) return
+        const result = splitTextIntoWords(el)
+        result.words.forEach(word => {
+          word.style.opacity = '0.15'
+          word.classList.add('word-reveal-dim')
+        })
 
-      gsap.to(result.words, {
-        opacity: 1,
-        stagger: 0.1,
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 70%',
-          end: 'bottom 30%',
-          scrub: true,
-        },
-      })
-    }
+        gsap.to(result.words, {
+          opacity: 1,
+          stagger: 0.1,
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 70%',
+            end: 'bottom 30%',
+            scrub: true,
+          },
+        })
+      }
 
-    setupWordReveal(missionRef.current)
-    setupWordReveal(visionRef.current)
+      setupWordReveal(missionRef.current)
+      setupWordReveal(visionRef.current)
+    })
+
+    return () => ctx.revert()
   }, [])
 
   return (

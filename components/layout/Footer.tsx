@@ -13,20 +13,19 @@ export default function Footer() {
     const footer = footerRef.current
     if (!footer) return
 
-    const cols = footer.querySelectorAll('.footer-col')
-    const anim = gsap.fromTo(
-      cols,
-      { y: 30, opacity: 0 },
-      {
-        y: 0, opacity: 1, duration: 0.8, stagger: 0.1,
-        scrollTrigger: { trigger: footer, start: 'top 90%', once: true },
-      }
-    )
+    const ctx = gsap.context(() => {
+      const cols = footer.querySelectorAll('.footer-col')
+      gsap.fromTo(
+        cols,
+        { y: 30, opacity: 0 },
+        {
+          y: 0, opacity: 1, duration: 0.8, stagger: 0.1,
+          scrollTrigger: { trigger: footer, start: 'top 90%', once: true },
+        }
+      )
+    }, footerRef)
 
-    return () => {
-      anim.kill()
-      if (anim.scrollTrigger) anim.scrollTrigger.kill()
-    }
+    return () => ctx.revert()
   }, [])
 
   return (

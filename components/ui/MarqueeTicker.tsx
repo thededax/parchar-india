@@ -29,34 +29,43 @@ export default function MarqueeTicker({
     const track = trackRef.current
     if (!track) return
 
+    const parent = track.parentElement
     const totalW = track.scrollWidth / 2
 
-    const tween = gsap.to(track, {
-      x: direction === 'left' ? -totalW : totalW,
-      duration: speed,
-      ease: 'none',
-      repeat: -1,
-      modifiers: {
-        x: (x: string) => {
-          const val = parseFloat(x) % totalW
-          return direction === 'left'
-            ? (val <= 0 ? val : val - totalW) + 'px'
-            : (val >= 0 ? val : val + totalW) + 'px'
+    const ctx = gsap.context(() => {
+      const tween = gsap.to(track, {
+        x: direction === 'left' ? -totalW : totalW,
+        duration: speed,
+        ease: 'none',
+        repeat: -1,
+        modifiers: {
+          x: (x: string) => {
+            const val = parseFloat(x) % totalW
+            return direction === 'left'
+              ? (val <= 0 ? val : val - totalW) + 'px'
+              : (val >= 0 ? val : val + totalW) + 'px'
+          },
         },
-      },
-    })
+      })
 
-    tweenRef.current = tween
+      tweenRef.current = tween
 
-    // Slow on hover
-    const onEnter = () => gsap.to(tween, { timeScale: 0.25, duration: 0.4 })
-    const onLeave = () => gsap.to(tween, { timeScale: 1,    duration: 0.4 })
+      // Slow on hover
+      const onEnter = () => gsap.to(tween, { timeScale: 0.25, duration: 0.4 })
+      const onLeave = () => gsap.to(tween, { timeScale: 1,    duration: 0.4 })
 
-    track.parentElement?.addEventListener('mouseenter', onEnter)
-    track.parentElement?.addEventListener('mouseleave', onLeave)
+      parent?.addEventListener('mouseenter', onEnter)
+      parent?.addEventListener('mouseleave', onLeave)
+
+      // Store events for manual cleanup inside context scope
+      return () => {
+        parent?.removeEventListener('mouseenter', onEnter)
+        parent?.removeEventListener('mouseleave', onLeave)
+      }
+    }, trackRef)
 
     return () => {
-      tween.kill()
+      ctx.revert()
     }
   }, [direction, speed])
 

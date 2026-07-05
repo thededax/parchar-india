@@ -13,12 +13,14 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    const trigger = ScrollTrigger.create({
-      start: 100,
-      onEnter:     () => setScrolled(true),
-      onLeaveBack: () => setScrolled(false),
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        start: 100,
+        onEnter:     () => setScrolled(true),
+        onLeaveBack: () => setScrolled(false),
+      })
     })
-    return () => trigger.kill()
+    return () => ctx.revert()
   }, [])
 
   // Lock body scroll when drawer open

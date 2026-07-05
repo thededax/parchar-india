@@ -58,39 +58,45 @@ export default function ServicesPageClient() {
   // Hero text animation
   useEffect(() => {
     if (!heroTitleRef.current) return
-    const result = splitTextIntoChars(heroTitleRef.current)
-    gsap.fromTo(result.chars, {
-      y: 80,
-      opacity: 0,
-    }, {
-      y: 0,
-      opacity: 1,
-      stagger: 0.02,
-      duration: 1,
-      ease: 'power4.out',
-      delay: 0.3,
-    })
+    const ctx = gsap.context(() => {
+      const result = splitTextIntoChars(heroTitleRef.current!)
+      gsap.fromTo(result.chars, {
+        y: 80,
+        opacity: 0,
+      }, {
+        y: 0,
+        opacity: 1,
+        stagger: 0.02,
+        duration: 1,
+        ease: 'power4.out',
+        delay: 0.3,
+      })
+    }, heroTitleRef)
+    return () => ctx.revert()
   }, [])
 
   // Service card scroll animations
   useEffect(() => {
-    const cards = gsap.utils.toArray<HTMLElement>('.svc-detail-card')
-    cards.forEach((card) => {
-      gsap.fromTo(card,
-        { y: 60, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: 'parchar.reveal',
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 85%',
-            once: true,
-          },
-        }
-      )
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>('.svc-detail-card')
+      cards.forEach((card) => {
+        gsap.fromTo(card,
+          { y: 60, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            ease: 'parchar.reveal',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 85%',
+              once: true,
+            },
+          }
+        )
+      })
     })
+    return () => ctx.revert()
   }, [])
 
   // Calculate annual price (20% discount)

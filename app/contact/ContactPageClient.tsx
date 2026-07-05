@@ -54,18 +54,21 @@ export default function ContactPageClient() {
   // Hero text animation
   useEffect(() => {
     if (!heroRef.current) return
-    const result = splitTextIntoChars(heroRef.current)
-    gsap.fromTo(result.chars, {
-      y: 80,
-      opacity: 0,
-    }, {
-      y: 0,
-      opacity: 1,
-      stagger: 0.03,
-      duration: 1.2,
-      ease: 'power4.out',
-      delay: 0.5,
-    })
+    const ctx = gsap.context(() => {
+      const result = splitTextIntoChars(heroRef.current!)
+      gsap.fromTo(result.chars, {
+        y: 80,
+        opacity: 0,
+      }, {
+        y: 0,
+        opacity: 1,
+        stagger: 0.03,
+        duration: 1.2,
+        ease: 'power4.out',
+        delay: 0.5,
+      })
+    }, heroRef)
+    return () => ctx.revert()
   }, [])
 
   // Update service when URL param changes
@@ -89,8 +92,10 @@ export default function ContactPageClient() {
       duration: 0.4,
       ease: 'power2.in',
       onComplete: () => {
-        currentRef.style.display = 'none'
-        nextRef.style.display = 'block'
+        currentRef.classList.add('hidden')
+        currentRef.classList.remove('block')
+        nextRef.classList.remove('hidden')
+        nextRef.classList.add('block')
         gsap.fromTo(nextRef,
           { x: `${100 * direction}%`, opacity: 0 },
           { x: '0%', opacity: 1, duration: 0.4, ease: 'power2.out' }
@@ -311,7 +316,7 @@ export default function ContactPageClient() {
 
                 <div ref={stepsContainerRef} className="relative overflow-hidden" style={{ minHeight: '320px' }}>
                   {/* Step 1: Tell us about yourself */}
-                  <div ref={step0Ref} className="w-full" style={{ display: currentStep === 0 ? 'block' : 'none' }}>
+                  <div ref={step0Ref} className={`w-full ${currentStep === 0 ? 'block' : 'hidden'}`}>
                     <div className="space-y-5">
                       <div>
                         <label htmlFor="name" className="block font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-maroon mb-2">
@@ -366,7 +371,7 @@ export default function ContactPageClient() {
                   </div>
 
                   {/* Step 2: What do you need? */}
-                  <div ref={step1Ref} className="w-full" style={{ display: 'none' }}>
+                  <div ref={step1Ref} className="w-full hidden">
                     <div className="space-y-5">
                       <div>
                         <label htmlFor="service" className="block font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-maroon mb-2">
@@ -435,7 +440,7 @@ export default function ContactPageClient() {
                   </div>
 
                   {/* Step 3: Confirm & Send */}
-                  <div ref={step2Ref} className="w-full" style={{ display: 'none' }}>
+                  <div ref={step2Ref} className="w-full hidden">
                     <div className="space-y-4">
                       <h3 className="font-cinzel font-black text-vintage-maroon uppercase text-base mb-4">Review Your Details</h3>
 
