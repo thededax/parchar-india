@@ -12,55 +12,53 @@ export default function PortfolioTeaser() {
   const trackRef   = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    let ctx: gsap.Context;
-    const timeout = setTimeout(() => {
-      ctx = gsap.context(() => {
-        const section = sectionRef.current
-        const track   = trackRef.current
-        if (!section || !track) return
+    let frameId: number
+    const ctx = gsap.context(() => {
+      const section = sectionRef.current
+      const track   = trackRef.current
+      if (!section || !track) return
 
-        // HORIZONTAL SCROLL — the signature "wow" moment
-        const cards = gsap.utils.toArray<HTMLElement>('.portfolio-card')
+      // HORIZONTAL SCROLL — the signature "wow" moment
+      const cards = gsap.utils.toArray<HTMLElement>('.portfolio-card')
 
-        const tween = gsap.to(track, {
-          x: () => -(track.scrollWidth - window.innerWidth + 64) + 'px',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: () => `+=${track.scrollWidth}`,
-            pin: true,
-            scrub: 1,
-            invalidateOnRefresh: true,
-            anticipatePin: 1,
-          },
-        })
+      const tween = gsap.to(track, {
+        x: () => -(track.scrollWidth - window.innerWidth + 64) + 'px',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${track.scrollWidth}`,
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true,
+          anticipatePin: 1,
+        },
+      })
 
-        // Scale active card as it reaches center
-        cards.forEach((card) => {
-          gsap.fromTo(
-            card,
-            { scale: 0.85 },
-            {
-              scale: 1,
-              ease: 'none',
-              scrollTrigger: {
-                containerAnimation: tween,
-                trigger: card,
-                start: 'center right',
-                end: 'center center',
-                scrub: true,
-              },
-            }
-          )
-        })
-        ScrollTrigger.refresh()
-      }, sectionRef)
-    }, 100)
+      // Scale active card as it reaches center
+      cards.forEach((card) => {
+        gsap.fromTo(
+          card,
+          { scale: 0.85 },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              containerAnimation: tween,
+              trigger: card,
+              start: 'center right',
+              end: 'center center',
+              scrub: true,
+            },
+          }
+        )
+      })
+      frameId = requestAnimationFrame(() => ScrollTrigger.refresh())
+    }, sectionRef)
 
     return () => {
-      clearTimeout(timeout)
-      if (ctx) ctx.revert()
+      cancelAnimationFrame(frameId)
+      ctx.revert()
     }
   }, [])
 

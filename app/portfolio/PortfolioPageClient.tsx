@@ -47,52 +47,50 @@ export default function PortfolioPageClient() {
 
   // Horizontal scroll
   useEffect(() => {
-    let ctx: gsap.Context;
-    const timeout = setTimeout(() => {
-      ctx = gsap.context(() => {
-        const section = sectionRef.current
-        const track = trackRef.current
-        if (!section || !track) return
+    let frameId: number
+    const ctx = gsap.context(() => {
+      const section = sectionRef.current
+      const track = trackRef.current
+      if (!section || !track) return
 
-        const cards = gsap.utils.toArray<HTMLElement>('.portfolio-h-card')
-        if (cards.length === 0) return
+      const cards = gsap.utils.toArray<HTMLElement>('.portfolio-h-card')
+      if (cards.length === 0) return
 
-        // Calculate width mathematically to avoid DOM paint race conditions
-        const getScrollWidth = () => {
-          const isMobile = window.innerWidth <= 768
-          const cardWidth = isMobile ? window.innerWidth * 0.90 : window.innerWidth * 0.75
-          const gap = 24
-          const padding = 96 // px-12 on both sides (48 * 2)
-          return cards.length * cardWidth + (cards.length - 1) * gap + padding
-        }
+      // Calculate width mathematically to avoid DOM paint race conditions
+      const getScrollWidth = () => {
+        const isMobile = window.innerWidth <= 768
+        const cardWidth = isMobile ? window.innerWidth * 0.90 : window.innerWidth * 0.75
+        const gap = 24
+        const padding = 96 // px-12 on both sides (48 * 2)
+        return cards.length * cardWidth + (cards.length - 1) * gap + padding
+      }
 
-        gsap.to(track, {
-          x: () => {
-            const totalWidth = getScrollWidth()
-            return -(totalWidth - window.innerWidth + 100)
+      gsap.to(track, {
+        x: () => {
+          const totalWidth = getScrollWidth()
+          return -(totalWidth - window.innerWidth + 100)
+        },
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          pin: true,
+          scrub: 1,
+          start: 'top top',
+          end: () => `+=${getScrollWidth()}`,
+          invalidateOnRefresh: true,
+          snap: {
+            snapTo: 1 / (cards.length - 1),
+            duration: { min: 0.2, max: 0.5 },
+            ease: 'power1.inOut',
           },
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            pin: true,
-            scrub: 1,
-            start: 'top top',
-            end: () => `+=${getScrollWidth()}`,
-            invalidateOnRefresh: true,
-            snap: {
-              snapTo: 1 / (cards.length - 1),
-              duration: { min: 0.2, max: 0.5 },
-              ease: 'power1.inOut',
-            },
-          },
-        })
-        ScrollTrigger.refresh()
-      }, sectionRef)
-    }, 100)
+        },
+      })
+      frameId = requestAnimationFrame(() => ScrollTrigger.refresh())
+    }, sectionRef)
 
     return () => {
-      clearTimeout(timeout)
-      if (ctx) ctx.revert()
+      cancelAnimationFrame(frameId)
+      ctx.revert()
     }
   }, [activeFilter])
 
