@@ -192,7 +192,7 @@ export default function PortfolioPageClient() {
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1]">
                 <Image
                   src="/mascot.png"
-                  alt=""
+                  alt="Parcharak mascot background"
                   width={300}
                   height={300}
                   className="opacity-[0.07] w-64 h-64 object-contain"

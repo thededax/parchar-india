@@ -100,7 +100,7 @@ body {
 
 /* Active press effect for buttons */
 .active-press:active {
-  transform: translate(4px, 4px) !important;
+  transform: translate(0.25rem, 0.25rem) !important;
   box-shadow: none !important;
   transition: all 0.08s !important;
 }

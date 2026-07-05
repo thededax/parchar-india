@@ -252,8 +252,8 @@ export default function ContactPageClient() {
                   <Image
                     src="/mascot.png"
                     alt="Parcharak mascot celebrating"
-                    width={96}
-                    height={96}
+                    fill
+                    sizes="6rem"
                     className="object-contain ink-bleed-amber animate-breathe"
                   />
                 </div>
