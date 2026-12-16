@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
-import { gsap, ScrollTrigger } from '@/lib/gsap'
+import { gsap } from '@/lib/gsap'
 
 interface CounterAnimationProps {
   target: number
@@ -12,7 +12,7 @@ interface CounterAnimationProps {
 export default function CounterAnimation({
   target,
   suffix = '',
-  duration = 2.5,
+  duration = 2.0,
   className = '',
 }: CounterAnimationProps) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -20,6 +20,11 @@ export default function CounterAnimation({
   useEffect(() => {
     const el = ref.current
     if (!el) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = `${target}${suffix}`
+      return
+    }
 
     const ctx = gsap.context(() => {
       const obj = { value: 0 }
@@ -30,11 +35,11 @@ export default function CounterAnimation({
         ease: 'power2.out',
         roundProps: 'value',
         onUpdate: () => {
-          el.textContent = obj.value + suffix
+          el.textContent = `${obj.value}${suffix}`
         },
         scrollTrigger: {
           trigger: el,
-          start: 'top 85%',
+          start: 'top 90%',
           once: true,
         },
       })
@@ -45,7 +50,7 @@ export default function CounterAnimation({
 
   return (
     <span ref={ref} className={className}>
-      0{suffix}
+      {target}{suffix}
     </span>
   )
 }

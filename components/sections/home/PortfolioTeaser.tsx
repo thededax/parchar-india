@@ -2,144 +2,150 @@
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { gsap } from '@/lib/gsap'
+import { safeRevealElements } from '@/lib/safeReveal'
 import { PORTFOLIO_ITEMS } from '@/constants/content'
 import SectionLabel from '@/components/ui/SectionLabel'
-
-const CARD_COLORS = ['#7A1E1E', '#D9942B', '#1F3D2E', '#282B2B', '#7A1E1E']
+import { ArrowRight } from 'lucide-react'
 
 export default function PortfolioTeaser() {
   const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Vertical parallax effect on the second column for desktop
-      gsap.to('.parallax-col-right', {
-        y: 100,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      })
+    const section = sectionRef.current
+    if (!section) return
 
-      // Stagger reveal the cards as they enter the viewport
-      gsap.from('.portfolio-card', {
-        y: 60,
-        opacity: 0,
-        stagger: 0.2,
-        duration: 1,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 75%',
-        },
-      })
-    }, sectionRef)
+    const cards = section.querySelectorAll('.portfolio-card')
+    const cleanupReveal = safeRevealElements(cards, { y: 32, duration: 0.65, stagger: 0.1 })
 
-    return () => ctx.revert()
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      const oddCards = section.querySelectorAll('.portfolio-card-even')
+      if (oddCards.length === 0) return
+      gsap.fromTo(
+        oddCards,
+        { y: 28 },
+        {
+          y: -18,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 75%',
+            end: 'bottom 25%',
+            scrub: 0.6,
+          },
+        }
+      )
+    })
+
+    return () => {
+      cleanupReveal()
+      mm.revert()
+    }
   }, [])
 
-  // Split items for masonry layout
-  const leftColItems = PORTFOLIO_ITEMS.filter((_, i) => i % 2 === 0).slice(0, 2)
-  const rightColItems = PORTFOLIO_ITEMS.filter((_, i) => i % 2 !== 0).slice(0, 2)
-
-  const renderCard = (item: typeof PORTFOLIO_ITEMS[0], i: number) => (
-    <div
-      key={item.id}
-      className="portfolio-card relative brutalist-border group cursor-pointer overflow-hidden aspect-[4/5] md:aspect-square"
-      data-cursor-portfolio
-    >
-      {/* Background */}
-      <div
-        className="absolute inset-0 transition-transform duration-700 group-hover:scale-105"
-        style={{ backgroundColor: CARD_COLORS[i % CARD_COLORS.length] }}
-      >
-        <div className="absolute inset-0 bg-halftone-maroon opacity-50 mix-blend-multiply" />
-      </div>
-
-      {/* Default State */}
-      <div className="absolute inset-0 p-8 flex flex-col justify-between z-10 transition-opacity duration-500 group-hover:opacity-0">
-        <div className="flex justify-between items-start">
-          <span className="font-lato font-black text-xs uppercase tracking-widest text-vintage-amber bg-vintage-charcoal px-3 py-1">
-            {item.category}
-          </span>
-          <span className="font-cinzel font-black text-5xl opacity-20 text-vintage-cream">
-            {String(i + 1).padStart(2, '0')}
-          </span>
-        </div>
-        <h3 className="font-cinzel font-black text-vintage-cream text-3xl uppercase leading-none">
-          {item.title}
-        </h3>
-      </div>
-
-      {/* Hover State Reveal */}
-      <div className="absolute inset-0 bg-vintage-charcoal p-8 flex flex-col justify-between z-20 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out">
-        <div>
-          <h3 className="font-cinzel font-black text-vintage-amber text-3xl uppercase leading-none mb-4">
-            {item.title}
-          </h3>
-          <p className="font-lato text-vintage-cream/80 text-sm leading-relaxed mb-6">
-            {item.description}
-          </p>
-        </div>
-        <div>
-          <span className="font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-cream/50 block mb-2">
-            Key Result
-          </span>
-          <div className="font-cinzel font-black text-vintage-cream text-2xl mb-6">
-            {item.result}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {item.tags.map(tag => (
-              <span key={tag} className="font-lato font-black text-[9px] uppercase tracking-widest border border-vintage-cream/20 text-vintage-cream/70 px-2 py-1">
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  )
+  // Keep true 01 -> 02 -> 03 -> 04 order across mobile & desktop
+  const featuredItems = PORTFOLIO_ITEMS.slice(0, 4)
 
   return (
     <section
       ref={sectionRef}
-      className="relative bg-vintage-cream py-24 md:py-32 overflow-hidden"
+      className="relative bg-vintage-cream py-16 md:py-32 overflow-hidden"
       id="portfolio"
-      aria-label="Portfolio teaser"
+      aria-label="Brand Story Blueprints — Selected Concept Studies"
     >
       <div className="max-w-7xl mx-auto px-5 md:px-8">
         {/* Section header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 md:mb-24">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-12 md:mb-20">
           <div>
-            <SectionLabel className="mb-6">Our Work</SectionLabel>
+            <SectionLabel className="mb-6">Brand Story Blueprints</SectionLabel>
             <h2 className="font-cinzel font-black text-h2 text-vintage-maroon uppercase leading-none">
               Selected<br />
-              <span className="text-vintage-amber">Portfolio</span>
+              <span className="text-vintage-amber-d">Concept Studies</span>
             </h2>
+            <p className="font-lato text-vintage-charcoal/75 text-sm md:text-base max-w-xl mt-4">
+              Distinct from our client commercial reels above, these representative 5-act brand story blueprints show how we turn local business truth into clear positioning and growth systems.
+            </p>
           </div>
-          <Link href="/portfolio" className="inline-block font-lato font-black text-sm uppercase tracking-widest text-vintage-maroon border-b-2 border-vintage-amber pb-1 hover:text-vintage-amber transition-colors">
-            View All Work →
+          <Link
+            href="/portfolio#blueprints"
+            className="inline-block font-lato font-black text-sm uppercase tracking-widest text-vintage-maroon border-b-2 border-vintage-amber pb-1 hover:text-vintage-amber-d transition-colors self-start md:self-auto"
+          >
+            View All 5 Blueprints →
           </Link>
         </div>
 
-        {/* Masonry Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-          {/* Left Column */}
-          <div className="parallax-col-left flex flex-col gap-8 md:gap-12">
-            {leftColItems.map((item, i) => renderCard(item, i * 2))}
-          </div>
-          {/* Right Column (Offset negatively on desktop for masonry look) */}
-          <div className="parallax-col-right flex flex-col gap-8 md:gap-12 md:-mt-32">
-            {rightColItems.map((item, i) => renderCard(item, i * 2 + 1))}
-          </div>
+        {/* True Sequential Grid (01 -> 02 -> 03 -> 04 on mobile, staggered ScrollTrigger parallax on desktop) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10 md:pb-8">
+          {featuredItems.map((item, i) => (
+            <Link
+              key={item.id}
+              href={`/portfolio/${item.slug}`}
+              className={`portfolio-card relative brutalist-border group overflow-hidden flex flex-col justify-between p-6 sm:p-8 min-h-[320px] sm:min-h-[400px] ${item.themeClass} text-vintage-cream transition-shadow duration-300 hover:shadow-brutalist ${
+                i % 2 === 1 ? 'portfolio-card-even' : ''
+              }`}
+            >
+              {/* Top Bar: Category, Concept Study Pill, Number */}
+              <div className="relative z-10 flex flex-wrap items-start justify-between gap-3 mb-6 sm:mb-8">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-lato font-black text-[10px] uppercase tracking-widest text-vintage-charcoal bg-vintage-amber px-2.5 py-1">
+                    {item.category}
+                  </span>
+                  {item.isConceptStudy && (
+                    <span className="font-lato font-black text-[10px] uppercase tracking-widest text-vintage-cream border border-vintage-cream/40 bg-vintage-charcoal/50 px-2.5 py-1">
+                      Concept Study
+                    </span>
+                  )}
+                </div>
+                <span className="font-cinzel font-black text-4xl sm:text-5xl text-vintage-cream/25 leading-none select-none">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+              </div>
+
+              {/* Middle: Always-visible Title & Story Summary (touch-friendly, never hover-hidden) */}
+              <div className="relative z-10 mb-6 sm:mb-8">
+                <h3 className="font-cinzel font-black text-vintage-cream text-xl sm:text-3xl uppercase leading-tight mb-2.5 sm:mb-3 group-hover:text-vintage-amber-l transition-colors">
+                  {item.title}
+                </h3>
+                <p className="font-lato text-vintage-cream/85 text-sm sm:text-base leading-relaxed">
+                  {item.summary}
+                </p>
+              </div>
+
+              {/* Bottom: Focus Outcome + Tags + Read Link */}
+              <div className="relative z-10 pt-4 sm:pt-5 border-t border-vintage-cream/20">
+                <span className="font-lato font-black text-[10px] uppercase tracking-[0.28em] text-vintage-amber-l block mb-1">
+                  Strategic Focus
+                </span>
+                <div className="font-cinzel font-bold text-vintage-cream text-base sm:text-xl mb-3 sm:mb-4">
+                  {item.focusOutcome}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {item.tags.map(tag => (
+                      <span
+                        key={tag}
+                        className="font-lato font-bold text-[9px] uppercase tracking-widest border border-vintage-cream/25 text-vintage-cream/85 px-2 py-1"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 font-lato font-black text-xs uppercase tracking-widest text-vintage-amber-l group-hover:translate-x-1 transition-transform">
+                    5-Act Story <ArrowRight size={14} />
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))}
         </div>
-        
-        <div className="mt-16 text-center md:hidden">
-          <Link href="/portfolio" className="inline-block bg-vintage-maroon text-vintage-cream font-lato font-black text-xs uppercase tracking-widest px-8 py-4 brutalist-border">
-            View All Projects
+
+        <div className="mt-10 text-center md:hidden">
+          <Link
+            href="/portfolio#blueprints"
+            className="inline-flex items-center justify-center min-h-[44px] bg-vintage-maroon text-vintage-cream font-lato font-black text-xs uppercase tracking-widest px-8 py-4 brutalist-border"
+          >
+            View All 5 Blueprints
           </Link>
         </div>
       </div>

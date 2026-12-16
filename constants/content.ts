@@ -1,17 +1,19 @@
 // ═══════════════════════════════════
 // PARCHAR INDIA — CENTRALIZED CONTENT
+// Re-exports & extends constants/siteContent.ts
 // ═══════════════════════════════════
 
+import {
+  BRAND_CONFIG,
+  BRAND_PILLARS,
+  PORTFOLIO_CASE_STUDIES,
+  VERIFIED_METRICS_CONFIG,
+  VERIFIED_TESTIMONIALS_CONFIG,
+  PARTNER_COMMITMENTS,
+} from './siteContent'
+
 export const BRAND = {
-  name: 'Parchar India',
-  tagline: 'Timeless Messages. Lasting Impact.',
-  taglineHindi: 'आपका संदेश, हमारी आवाज़',
-  established: '2024',
-  location: 'Bhagalpur, Bihar, India',
-  phone: '+91 9279483979',
-  whatsapp: '+919279483979',
-  email: 'hello@parcharindia.com',
-  website: 'https://parchar-india.netlify.app',
+  ...BRAND_CONFIG,
 }
 
 export const NAV_LINKS = [
@@ -29,9 +31,9 @@ export const SERVICES = [
     title: 'Social Media Management',
     subtitle: 'Your Voice, Amplified Daily',
     description:
-      "End-to-end management of your brand's social presence across Instagram, Facebook, YouTube, and LinkedIn. Strategy, content calendar, posting, engagement, and monthly analytics.",
+      "End-to-end management of your brand's presence across Instagram, Facebook, YouTube, and LinkedIn. Strategy, story-led content calendars, consistent publishing, and clear monthly analytics.",
     icon: 'megaphone',
-    features: ['Content Calendar', 'Daily Posting', 'Community Management', 'Analytics Reports'],
+    features: ['Story-Led Calendar', 'Consistent Publishing', 'Community Care', 'Monthly Analytics'],
   },
   {
     id: 'content-creation',
@@ -39,9 +41,9 @@ export const SERVICES = [
     title: 'Content Creation',
     subtitle: 'Craft That Commands Attention',
     description:
-      "From scroll-stopping reels to premium photography, we create visual content that captures your brand's story and converts viewers into loyal customers.",
+      "From scroll-stopping reels to tactile brand photography, we create visual stories in English, Hindi, and Hinglish that reflect your craft and convert viewers into loyal customers.",
     icon: 'camera',
-    features: ['Reels & Short Videos', 'Brand Photography', 'Graphic Design', 'Copywriting'],
+    features: ['Reels & Short Video', 'Brand Photography', 'Editorial Design', 'Bilingual Copywriting'],
   },
   {
     id: 'brand-identity',
@@ -49,9 +51,9 @@ export const SERVICES = [
     title: 'Brand Identity & Design',
     subtitle: 'Legacy Begins With a Mark',
     description:
-      "Build a brand identity that stands the test of time. Logo design, brand guidelines, colour systems, typography, and complete visual identity packages for new and existing businesses.",
+      "Build a brand identity that feels rooted and unforgettable. Logo systems, Brand DNA guidelines, colour architecture, typography, and print/digital collateral for growing businesses.",
     icon: 'pen-tool',
-    features: ['Logo Design', 'Brand Guidelines', 'Visual Identity', 'Brand Collateral'],
+    features: ['Logo & Monogram', 'Brand DNA Guidelines', 'Visual Identity', 'Packaging & Print'],
   },
   {
     id: 'digital-advertising',
@@ -59,9 +61,9 @@ export const SERVICES = [
     title: 'Digital Advertising',
     subtitle: 'Reach. Convert. Repeat.',
     description:
-      'Precision-targeted ad campaigns on Meta, Google, and YouTube. We handle everything — creative, targeting, A/B testing, and optimization — to maximize your return on investment.',
+      'Precision-targeted campaigns on Meta, Google, and YouTube. We manage creative, regional audience targeting, landing page alignment, and continuous optimization.',
     icon: 'target',
-    features: ['Meta Ads', 'Google Ads', 'YouTube Ads', 'ROI Optimization'],
+    features: ['Meta Ads', 'Google Search & Display', 'YouTube Campaigns', 'Lead Quality Tracking'],
   },
   {
     id: 'website-design',
@@ -69,181 +71,156 @@ export const SERVICES = [
     title: 'Website Design & Development',
     subtitle: 'Your Digital Headquarters',
     description:
-      "Beautiful, fast, and conversion-optimized websites that reflect your brand's premium positioning. From landing pages to full e-commerce solutions.",
+      "Fast, mobile-first, conversion-ready websites that express your brand's positioning clearly. From editorial landing pages to custom service and booking experiences.",
     icon: 'monitor',
-    features: ['Landing Pages', 'E-Commerce', 'SEO Optimized', 'Mobile First'],
+    features: ['Story-Led Landing Pages', 'Fast Static & SSR Web', 'Local SEO Foundations', 'Mobile First'],
   },
   {
     id: 'marketing-strategy',
     number: '06',
-    title: 'Marketing Strategy & Consulting',
+    title: 'Strategy & AI Growth Systems',
     subtitle: 'The Blueprint Before The Battle',
     description:
-      'Strategic marketing consulting for businesses ready to scale. Market research, competitor analysis, go-to-market strategy, and quarterly growth roadmaps.',
+      'Practical marketing consulting paired with AI-powered growth systems. We streamline repetitive content workflows, lead routing, and growth roadmaps without losing your human voice.',
     icon: 'chart-line',
-    features: ['Market Research', 'Competitor Analysis', 'Growth Roadmap', 'Brand Positioning'],
+    features: ['90-Day Growth Roadmap', 'AI Content Workflows', 'Competitor Positioning', 'Lead Routing Systems'],
   },
 ]
 
-export const STATS = [
-  { value: 50,   suffix: '+', label: 'Brands Served',     description: 'Across Bihar and beyond' },
-  { value: 100,  suffix: '+', label: 'Campaigns Launched', description: 'With measurable results' },
-  { value: 10,   suffix: '+', label: 'Cities Reached',     description: 'Across India' },
-  { value: 3, suffix: 'Cr+', label: 'Impressions Generated', description: 'And counting' },
-]
+export const STATS = VERIFIED_METRICS_CONFIG.useVerifiedStats && VERIFIED_METRICS_CONFIG.verifiedStats.length > 0
+  ? VERIFIED_METRICS_CONFIG.verifiedStats
+  : VERIFIED_METRICS_CONFIG.operatingBenchmarks
 
-export const TESTIMONIALS = [
-  {
-    id: 1,
-    quote: "Parchar India transformed how we communicate with our customers. Our Instagram engagement tripled within 3 months. They don't just create content — they craft stories.",
-    author: 'Rajesh Kumar',
-    role: 'Owner, Kumar Electronics, Bhagalpur',
-    rating: 5,
-  },
-  {
-    id: 2,
-    quote: 'The brand identity they built for us feels timeless. Every element — the logo, the colors, the typography — tells our story perfectly. Our customers notice the difference immediately.',
-    author: 'Priya Sharma',
-    role: 'Founder, Priya\'s Boutique, Patna',
-    rating: 5,
-  },
-  {
-    id: 3,
-    quote: "Their ad campaigns have consistently delivered 5x ROI. But what sets them apart is their deep understanding of the local Bihar market. They know our customers.",
-    author: 'Amit Singh',
-    role: 'Director, Singh Construction Group',
-    rating: 5,
-  },
-]
+export const TESTIMONIALS = VERIFIED_TESTIMONIALS_CONFIG.testimonials
 
-export const PORTFOLIO_ITEMS = [
-  {
-    id: 1,
-    title: 'Kumar Electronics',
-    category: 'Brand Identity',
-    tags: ['Logo', 'Social Media', 'Photography'],
-    description: 'Complete brand refresh for a 30-year-old electronics retailer. Modern heritage identity that honors legacy while appealing to younger customers.',
-    result: '180% increase in social followers',
-    color: '#7A1E1E',
-  },
-  {
-    id: 2,
-    title: "Priya's Boutique",
-    category: 'Social Media',
-    tags: ['Instagram', 'Reels', 'Ads'],
-    description: "Social media strategy and content creation for a premium women's boutique. 90 days of scroll-stopping content that drove foot traffic.",
-    result: '3x growth in monthly revenue',
-    color: '#D9942B',
-  },
-  {
-    id: 3,
-    title: 'Singh Construction',
-    category: 'Digital Advertising',
-    tags: ['Google Ads', 'Meta Ads', 'Landing Page'],
-    description: 'Full-funnel digital advertising campaign for Bihar\'s leading construction group. Targeted lead generation across multiple platforms.',
-    result: '5x return on ad spend',
-    color: '#1F3D2E',
-  },
-  {
-    id: 4,
-    title: 'Bhagalpur Sweets',
-    category: 'Content Creation',
-    tags: ['Photography', 'Video', 'Reels'],
-    description: 'Visual content production for Bhagalpur\'s most beloved sweet shop. Heritage storytelling meets modern social media aesthetics.',
-    result: '500K+ reel views',
-    color: '#7A1E1E',
-  },
-  {
-    id: 5,
-    title: 'Bihar Travel Co.',
-    category: 'Website Design',
-    tags: ['Web Design', 'SEO', 'Booking System'],
-    description: 'Award-worthy travel website for a Bihar tourism company. Showcasing the hidden gems of the region through immersive web design.',
-    result: '400% increase in online bookings',
-    color: '#D9942B',
-  },
-]
+export { PARTNER_COMMITMENTS, BRAND_PILLARS }
+
+export const PORTFOLIO_ITEMS = PORTFOLIO_CASE_STUDIES
 
 export const WHY_US = [
-  { icon: '◆', title: 'Local Roots, Global Standards', description: 'We understand Bihar\'s market, culture, and consumer psychology like no one else — while delivering work that stands up globally.' },
-  { icon: '◆', title: 'Heritage Meets Modern', description: 'Our "Parcharak" philosophy blends the trust of traditional word-of-mouth with the scale of digital media.' },
-  { icon: '◆', title: 'Data-Driven Creativity', description: 'Every creative decision is backed by analytics. Beautiful work that actually converts.' },
-  { icon: '◆', title: 'Full-Service Partnership', description: 'Strategy, design, content, ads, web — one team, complete accountability, zero coordination headaches.' },
+  {
+    icon: '◆',
+    title: 'Local Roots, Modern Craft',
+    description:
+      "We understand Bihar's market, language, and buyer psychology firsthand — while crafting visual systems and campaigns built to national standards.",
+  },
+  {
+    icon: '◆',
+    title: 'The Parcharak Philosophy',
+    description:
+      'Before feeds and algorithms, the Parcharak earned trust face-to-face. We blend the warmth of real word-of-mouth with the reach of digital storytelling.',
+  },
+  {
+    icon: '◆',
+    title: 'AI-Powered Growth Systems',
+    description:
+      'We use practical AI workflows behind the scenes to remove repetitive bottlenecks, sharpen consistency, and speed up delivery — never as a hollow gimmick.',
+  },
+  {
+    icon: '◆',
+    title: 'One Accountable Partner',
+    description:
+      'Strategy, brand identity, content, ads, web, and growth systems under one roof — clear communication, full asset ownership, and zero agency jargon.',
+  },
 ]
 
 export const PROCESS_STEPS = [
-  { number: '01', title: 'Discovery',     description: 'Deep dive into your brand, market, and goals. We listen before we speak.' },
-  { number: '02', title: 'Strategy',      description: 'Build a 90-day roadmap tailored to your specific business objectives.' },
-  { number: '03', title: 'Creation',      description: 'Our team crafts every asset with obsessive attention to quality and brand consistency.' },
-  { number: '04', title: 'Launch',        description: 'Deploy across chosen channels with precision timing and maximum impact.' },
-  { number: '05', title: 'Optimise',      description: 'Analyse results, iterate, improve. Continuous growth is the only metric that matters.' },
+  { number: '01', title: 'Discovery',  description: 'Deep dive into your business truth, customers, and local reputation. We listen before we pitch.' },
+  { number: '02', title: 'Story & DNA', description: 'Define the core narrative, voice, and 90-day positioning roadmap tailored to your goals.' },
+  { number: '03', title: 'Craft',      description: 'Our team designs every visual, reel, and web touchpoint with obsessive brand consistency.' },
+  { number: '04', title: 'AI Systems', description: 'Set up practical publishing, lead-capture, and workflow automations so momentum never stalls.' },
+  { number: '05', title: 'Growth',     description: 'Launch, review honest metrics together, and refine continuously for compounding trust.' },
 ]
 
 export const PRICING_PLANS = [
   {
     id: 'starter',
     name: 'Starter',
-    subtitle: 'Perfect for new businesses',
+    subtitle: 'For new & local businesses building consistency',
     price: '₹9,999',
     period: 'per month',
     features: [
       '2 Social Media Platforms',
-      '15 Posts per Month',
-      'Basic Graphic Design',
-      'Monthly Analytics Report',
-      'Email Support',
+      '15 Story-Led Posts per Month',
+      'Core Graphic Design & Copy',
+      'AI-Assisted Publishing Calendar',
+      'Monthly Analytics Review',
     ],
-    cta: 'Get Started',
+    cta: 'Start With Starter',
     popular: false,
   },
   {
     id: 'growth',
     name: 'Growth',
-    subtitle: 'For businesses ready to scale',
+    subtitle: 'For businesses ready to scale reach & inquiries',
     price: '₹24,999',
     period: 'per month',
     features: [
       '4 Social Media Platforms',
-      '30 Posts + 8 Reels',
-      'Advanced Content Creation',
-      'Ad Campaign Management (₹10K budget)',
+      '30 Posts + 8 Reels per Month',
+      'Story-First Content & Scriptwriting',
+      'Ad Campaign Management (up to ₹10K ad spend)',
       'Weekly Analytics & Strategy Call',
-      'Priority Support',
+      'WhatsApp Lead Routing & Priority Support',
     ],
-    cta: 'Most Popular',
+    cta: 'Choose Growth Plan',
     popular: true,
   },
   {
     id: 'premium',
     name: 'Premium',
-    subtitle: 'Full-service marketing partnership',
+    subtitle: 'Full-service storytelling & growth partnership',
     price: '₹59,999',
     period: 'per month',
     features: [
       'All Platforms + YouTube',
-      'Unlimited Posts & Reels',
-      'Professional Photography/Video (1 day)',
-      'Ad Campaign Management (₹30K budget)',
-      'Website Maintenance',
-      'Dedicated Account Manager',
-      '24/7 Priority Support',
+      'High-Volume Posts & Reels Pipeline',
+      'On-Site Shoot Support (1 day/month)',
+      'Ad Campaign Management (up to ₹30K ad spend)',
+      'Website Care & Landing Page Updates',
+      'Dedicated Account Lead & AI Growth Workflows',
     ],
-    cta: 'Go Premium',
+    cta: 'Partner With Premium',
     popular: false,
   },
 ]
 
 export const TICKER_ITEMS = [
-  'Social Media Management',
+  'We Craft Stories',
   'Brand Identity Design',
+  'Social Media Management',
+  'AI-Powered Growth Systems',
+  'Content & Reels Craft',
   'Digital Advertising',
-  'Content Creation',
   'Website Design',
   'Marketing Strategy',
-  'Community Management',
-  'Reels & Video Production',
-  'Google & Meta Ads',
-  'SEO Optimization',
-  'Photography',
-  'Brand Consulting',
+  'Bhagalpur · Bihar · India',
+  'Story-First Branding',
+]
+
+export const SERVICES_FAQ_DATA = [
+  {
+    q: 'Minimum kitne months ka contract hai?',
+    a: 'Hamara minimum retainer 3 months ka hota hai. Story aur brand trust banne mein time lagta hai — 3 months mein hum aapki positioning set karte hain, content aur AI workflows chalu karte hain, aur real inquiries track karte hain.',
+  },
+  {
+    q: 'Kya aap outside Bihar bhi kaam karte hain?',
+    a: 'Haan, bilkul! Bhagalpur hamara base hai, aur hamari team remotely poore India ke brands ke saath kaam karti hai — chahe aap Patna, Delhi, Mumbai, ya kisi bhi tier-2/3 city se ho.',
+  },
+  {
+    q: 'Results kitne time mein dikhne lagte hain?',
+    a: 'Organic social media aur storytelling mein steady traction typically 2–3 months mein dikhta hai. Paid campaigns (Google/Meta Ads) 1–2 weeks mein inquiry data dene lagte hain, aur Brand Identity projects 4–6 weeks mein ready hote hain.',
+  },
+  {
+    q: 'Portfolio mein Concept Studies kyun likha hai?',
+    a: 'Transparency hamare liye sabse zaroori hai. Abhi portfolio mein 5 representative Concept Studies hain jo dikhati hain ki hum local Bihar businesses ke liye 5-act story framework aur AI workflows kaise design karte hain. Verified client case studies jaise-jaise partnerships complete hoti hain, yahan add ki jaati hain.',
+  },
+  {
+    q: 'AI-Powered Growth Systems ka matlab kya hai?',
+    a: 'Hum AI ko kisi flashy gimmick ki tarah nahi, balki practical backend helper ki tarah use karte hain — jaise content calendars speed up karna, regional hooks test karna, aur WhatsApp/form inquiries ko fast route karna — taaki aapki story 100% human rahe aur kaam tez chale.',
+  },
+  {
+    q: 'Custom package aur payment structure kya hai?',
+    a: 'Aap apne goals ke hisaab se custom scope le sakte hain — free 30-minute discovery call ke baad hum clear proposal dete hain. Monthly plans advance billing par chalte hain, aur one-time projects 50% advance / 50% delivery par hote hain (UPI aur bank transfer accepted).',
+  },
 ]

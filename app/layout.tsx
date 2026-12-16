@@ -1,13 +1,18 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import { Cinzel, Lato, Cormorant_Garamond, Libre_Baskerville } from 'next/font/google'
+import {
+  Cinzel,
+  Lato,
+  Cormorant_Garamond,
+  Libre_Baskerville,
+} from 'next/font/google'
+import localFont from 'next/font/local'
 import SmoothScrollProvider from '@/components/providers/SmoothScrollProvider'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
-import PageTransition from '@/components/layout/PageTransition'
-import CustomCursor from '@/components/ui/CustomCursor'
 import ScrollProgress from '@/components/ui/ScrollProgress'
 import FloatingWhatsApp from '@/components/ui/FloatingWhatsApp'
+import { BRAND_CONFIG } from '@/constants/siteContent'
 
 const cinzel = Cinzel({
   subsets: ['latin'],
@@ -40,47 +45,130 @@ const baskerville = Libre_Baskerville({
   variable: '--font-baskerville',
 })
 
-export const metadata: Metadata = {
-  metadataBase: new URL('https://parchar-india.netlify.app'),
-  title: 'Parchar India — Timeless Messages. Lasting Impact.',
-  description:
-    'Parchar India is a full-service marketing and social media agency in Bhagalpur, Bihar. We help Indian businesses communicate powerfully, build iconic brands, and grow faster.',
-  keywords: [
-    'marketing agency Bhagalpur',
-    'social media agency Bihar',
-    'digital marketing India',
-    'Parchar India',
-    'branding agency Bihar',
-    'content creation Bhagalpur',
-    'advertising agency Bihar',
+const devanagari = localFont({
+  src: [
+    { path: './fonts/noto-devanagari-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/noto-devanagari-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/noto-devanagari-700.woff2', weight: '700', style: 'normal' },
   ],
-  authors: [{ name: 'Parchar India' }],
+  display: 'swap',
+  variable: '--font-devanagari',
+})
+
+export const metadata: Metadata = {
+  metadataBase: new URL(BRAND_CONFIG.website),
+  title: {
+    default: 'Parchar India — We Craft Stories | Story-First Branding & AI Growth',
+    template: '%s | Parchar India',
+  },
+  description:
+    'Parchar India is a story-first branding, marketing, and AI-powered growth studio in Bhagalpur, Bihar. We turn the real story behind Indian businesses into lasting growth.',
+  keywords: [
+    'Parchar India',
+    'We Craft Stories',
+    'marketing agency Bhagalpur',
+    'branding agency Bihar',
+    'story-first marketing India',
+    'AI growth systems Bihar',
+    'social media agency Bhagalpur',
+    'content creation Bihar',
+  ],
+  authors: [{ name: BRAND_CONFIG.name }],
+  icons: {
+    icon: '/brand-mark.png',
+    apple: '/brand-mark.png',
+  },
   openGraph: {
-    title: 'Parchar India — Timeless Messages. Lasting Impact.',
-    description: 'Full-service marketing & social media agency for Indian businesses.',
+    title: 'Parchar India — We Craft Stories',
+    description:
+      'Story-first branding, digital marketing, and AI-powered growth systems from Bhagalpur, Bihar.',
     type: 'website',
     locale: 'en_IN',
+    url: BRAND_CONFIG.website,
+    siteName: BRAND_CONFIG.name,
     images: [
       {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Parchar India — Timeless Messages. Lasting Impact.',
+        alt: 'Parchar India — We Craft Stories',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Parchar India — Timeless Messages. Lasting Impact.',
-    description: 'Full-service marketing & social media agency for Indian businesses.',
+    title: 'Parchar India — We Craft Stories',
+    description:
+      'Story-first branding, digital marketing, and AI-powered growth systems from Bhagalpur, Bihar.',
     images: ['/og-image.png'],
   },
 }
 
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${BRAND_CONFIG.website}/#organization`,
+      name: BRAND_CONFIG.name,
+      url: BRAND_CONFIG.website,
+      logo: `${BRAND_CONFIG.website}/brand-mark.png`,
+      slogan: BRAND_CONFIG.tagline,
+      email: BRAND_CONFIG.email,
+      telephone: BRAND_CONFIG.phone,
+      sameAs: [
+        BRAND_CONFIG.socials.instagram,
+        BRAND_CONFIG.socials.facebook,
+        BRAND_CONFIG.socials.linkedin,
+      ],
+    },
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${BRAND_CONFIG.website}/#localbusiness`,
+      name: BRAND_CONFIG.name,
+      image: `${BRAND_CONFIG.website}/og-image.png`,
+      url: BRAND_CONFIG.website,
+      telephone: BRAND_CONFIG.phone,
+      email: BRAND_CONFIG.email,
+      priceRange: '₹₹',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Bhagalpur',
+        addressRegion: 'Bihar',
+        postalCode: BRAND_CONFIG.postalCode,
+        addressCountry: 'IN',
+      },
+      areaServed: ['Bhagalpur', 'Bihar', 'India'],
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+          opens: '09:00',
+          closes: '19:00',
+        },
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Saturday'],
+          opens: '10:00',
+          closes: '16:00',
+        },
+      ],
+    },
+  ],
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${cinzel.variable} ${lato.variable} ${cormorant.variable} ${baskerville.variable}`}>
+    <html
+      lang="en-IN"
+      className={`${cinzel.variable} ${lato.variable} ${cormorant.variable} ${baskerville.variable} ${devanagari.variable}`}
+    >
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:bg-vintage-amber focus:text-vintage-charcoal focus:px-4 focus:py-2 focus:font-bold"
@@ -89,14 +177,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
 
         <SmoothScrollProvider>
-          <CustomCursor />
           <ScrollProgress />
           <Navbar />
-
-          <PageTransition>
-            <main id="main-content">{children}</main>
-          </PageTransition>
-
+          <main id="main-content">{children}</main>
           <Footer />
           <FloatingWhatsApp />
         </SmoothScrollProvider>

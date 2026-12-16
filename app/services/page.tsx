@@ -1,12 +1,36 @@
 import type { Metadata } from 'next'
 import ServicesPageClient from './ServicesPageClient'
+import { BRAND_CONFIG } from '@/constants/siteContent'
+import { SERVICES_FAQ_DATA } from '@/constants/content'
 
 export const metadata: Metadata = {
-  title: 'Services — Parchar India | Marketing Agency Bihar',
-  description: 'Explore Parchar India\'s full range of services: Social Media Management, Brand Identity, Content Creation, Digital Advertising, Website Design and Marketing Strategy.',
-  alternates: { canonical: 'https://parchar-india.netlify.app/services' },
+  title: 'Services & Pricing — Story-First Marketing & AI Systems',
+  description:
+    'Explore Parchar India services: Social Media Management, Content Creation, Brand Identity, Digital Advertising, Website Design, and AI-Powered Growth Systems.',
+  alternates: { canonical: `${BRAND_CONFIG.website}/services` },
+}
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: SERVICES_FAQ_DATA.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
 }
 
 export default function ServicesPage() {
-  return <ServicesPageClient />
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <ServicesPageClient />
+    </>
+  )
 }

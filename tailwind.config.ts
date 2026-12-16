@@ -24,10 +24,11 @@ const config: Config = {
         'whatsapp':         '#25D366',
       },
       fontFamily: {
-        cinzel:    ['var(--font-cinzel)', 'serif'],
-        lato:      ['var(--font-lato)', 'sans-serif'],
-        cormorant: ['var(--font-cormorant)', 'serif'],
+        cinzel:      ['var(--font-cinzel)', 'serif'],
+        lato:        ['var(--font-lato)', 'sans-serif'],
+        cormorant:   ['var(--font-cormorant)', 'serif'],
         baskerville: ['var(--font-baskerville)', 'Fry Baskerville', 'Baskerville', 'serif'],
+        devanagari:  ['var(--font-devanagari)', 'Noto Sans Devanagari', 'sans-serif'],
       },
       fontSize: {
         'display': ['clamp(3rem,7vw,5.5rem)', { lineHeight: '1.0', letterSpacing: '-0.02em' }],

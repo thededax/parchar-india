@@ -2,230 +2,287 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Image from 'next/image'
+import Link from 'next/link'
 import { gsap } from '@/lib/gsap'
-import { splitTextIntoChars } from '@/lib/splitText'
 import SectionLabel from '@/components/ui/SectionLabel'
 import OrnamentalDivider from '@/components/ui/OrnamentalDivider'
-import { BRAND, SERVICES } from '@/constants/content'
-import { Phone, Mail, MapPin, MessageCircle, Send, CheckCircle, ArrowRight, ArrowLeft, User, Briefcase, FileCheck } from 'lucide-react'
-
-const BUDGET_OPTIONS = [
-  'Under ₹10,000/month',
-  '₹10,000 — ₹25,000/month',
-  '₹25,000 — ₹60,000/month',
-  '₹60,000+/month',
-  'One-time project (flexible)',
-]
+import { BRAND } from '@/constants/content'
+import {
+  Phone,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Send,
+  CheckCircle,
+  Copy,
+  Check,
+  AlertCircle,
+} from 'lucide-react'
 
 const SERVICE_OPTIONS = [
+  { value: 'starter', label: 'Starter Plan (₹9,999/month)' },
+  { value: 'growth', label: 'Growth Plan (₹24,999/month)' },
+  { value: 'premium', label: 'Premium Plan (₹59,999/month)' },
   { value: 'social-media', label: 'Social Media Management' },
-  { value: 'content-creation', label: 'Content Creation' },
+  { value: 'content-creation', label: 'Content Creation & Reels' },
   { value: 'brand-identity', label: 'Brand Identity & Design' },
-  { value: 'digital-advertising', label: 'Digital Advertising' },
+  { value: 'digital-advertising', label: 'Digital Advertising (Meta & Google)' },
   { value: 'website-design', label: 'Website Design & Development' },
-  { value: 'marketing-strategy', label: 'Marketing Strategy & Consulting' },
-  { value: 'custom', label: 'Custom Package' },
+  { value: 'marketing-strategy', label: 'Marketing Strategy & AI Growth Systems' },
+  { value: 'custom', label: 'Custom Package / Free 30-Min Call' },
 ]
 
 export default function ContactPageClient() {
   const searchParams = useSearchParams()
   const prefilledService = searchParams.get('service') || ''
 
-  const [currentStep, setCurrentStep] = useState(0)
-  const [formState, setFormState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [form, setForm] = useState({
     name: '',
-    email: '',
-    phone: '',
+    contact: '',
+    business: '',
     service: prefilledService,
-    budget: '',
     message: '',
+    consent: false,
+    botField: '',
   })
 
+  const [formState, setFormState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [copiedEmail, setCopiedEmail] = useState(false)
+
   const heroRef = useRef<HTMLHeadingElement>(null)
-  const stepsContainerRef = useRef<HTMLDivElement>(null)
-  const step0Ref = useRef<HTMLDivElement>(null)
-  const step1Ref = useRef<HTMLDivElement>(null)
-  const step2Ref = useRef<HTMLDivElement>(null)
-  const successRef = useRef<HTMLDivElement>(null)
 
-  const stepRefs = [step0Ref, step1Ref, step2Ref]
-
-  // Hero text animation
   useEffect(() => {
     if (!heroRef.current) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
     const ctx = gsap.context(() => {
-      const result = splitTextIntoChars(heroRef.current!)
-      gsap.fromTo(result.chars, {
-        y: 80,
+      gsap.from(heroRef.current!, {
+        y: 26,
         opacity: 0,
-      }, {
-        y: 0,
-        opacity: 1,
-        stagger: 0.03,
-        duration: 1.2,
-        ease: 'power4.out',
-        delay: 0.5,
+        duration: 0.8,
+        ease: 'power3.out',
       })
     }, heroRef)
     return () => ctx.revert()
   }, [])
 
-  // Update service when URL param changes
   useEffect(() => {
     if (prefilledService) {
-      setForm(prev => ({ ...prev, service: prefilledService }))
+      const normalized = prefilledService.toLowerCase()
+      const matched = SERVICE_OPTIONS.find((opt) => opt.value === normalized)
+      setForm((prev) => ({ ...prev, service: matched ? matched.value : normalized }))
     }
   }, [prefilledService])
 
-  // Step transition animation
-  const goToStep = (nextStep: number) => {
-    const currentRef = stepRefs[currentStep]?.current
-    const nextRef = stepRefs[nextStep]?.current
-    if (!currentRef || !nextRef) return
-
-    const direction = nextStep > currentStep ? 1 : -1
-
-    gsap.to(currentRef, {
-      x: `${-100 * direction}%`,
-      opacity: 0,
-      duration: 0.4,
-      ease: 'power2.in',
-      onComplete: () => {
-        currentRef.classList.add('hidden')
-        currentRef.classList.remove('block')
-        nextRef.classList.remove('hidden')
-        nextRef.classList.add('block')
-        gsap.fromTo(nextRef,
-          { x: `${100 * direction}%`, opacity: 0 },
-          { x: '0%', opacity: 1, duration: 0.4, ease: 'power2.out' }
-        )
-        setCurrentStep(nextStep)
-      },
-    })
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(BRAND.email)
+      setCopiedEmail(true)
+      setTimeout(() => setCopiedEmail(false), 2500)
+    } catch {
+      // Fallback ignored if clipboard blocked
+    }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const buildWhatsAppFallbackUrl = () => {
+    const selectedLabel =
+      SERVICE_OPTIONS.find((o) => o.value === form.service)?.label || form.service || 'General Inquiry'
+    const text = [
+      `Namaste Parchar India!`,
+      form.name ? `Name: ${form.name}` : '',
+      form.business ? `Business: ${form.business}` : '',
+      form.contact ? `Contact: ${form.contact}` : '',
+      `Interested in: ${selectedLabel}`,
+      form.message ? `Story/Goals: ${form.message}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+    return `https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(text)}`
+  }
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setFormState('sending')
+    setErrorMessage('')
 
-    // Submit to Netlify Forms via fetch
-    try {
-      const formData = new URLSearchParams()
-      formData.append('form-name', 'contact')
-      formData.append('bot-field', '')
-      Object.entries(form).forEach(([key, value]) => formData.append(key, value))
-
-      await fetch('/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: formData.toString(),
-      })
-    } catch {
-      // Fallback — still show success for demo
+    if (!form.name.trim() || !form.contact.trim() || !form.message.trim()) {
+      setFormState('error')
+      setErrorMessage('Please fill in your name, phone or email, and a short note about your business.')
+      return
     }
 
-    setFormState('sent')
+    if (!form.consent) {
+      setFormState('error')
+      setErrorMessage('Please confirm consent so we can process your inquiry under our Privacy Policy.')
+      return
+    }
 
-    // Animate success state
-    if (successRef.current) {
-      gsap.fromTo(successRef.current,
-        { scale: 0.8, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.7)' }
+    setFormState('sending')
+
+    try {
+      const payload = new URLSearchParams()
+      payload.append('form-name', 'contact')
+      payload.append('bot-field', form.botField)
+      payload.append('name', form.name.trim())
+      payload.append('contact', form.contact.trim())
+      payload.append('business', form.business.trim())
+      payload.append('service', form.service)
+      payload.append('message', form.message.trim())
+      payload.append('consent', form.consent ? 'yes' : 'no')
+
+      const res = await fetch('/__forms.html', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: payload.toString(),
+      })
+
+      if (!res.ok) {
+        throw new Error(`Submission returned status ${res.status}`)
+      }
+
+      setFormState('sent')
+    } catch {
+      setFormState('error')
+      setErrorMessage(
+        'Form submission endpoint is currently unreachable from this environment. Please send your inquiry directly via WhatsApp or email below — nothing you typed is lost.'
       )
     }
   }
 
-  const stepLabels = [
-    { icon: User, label: 'About You' },
-    { icon: Briefcase, label: 'Your Needs' },
-    { icon: FileCheck, label: 'Confirm' },
-  ]
-
   return (
     <>
       {/* Hero */}
-      <section className="relative bg-vintage-cream pt-32 pb-16 px-5 md:px-8" aria-label="Contact hero">
-        {/* Animated ornamental frame */}
-        <svg className="absolute inset-8 w-[90%] h-[90%] pointer-events-none" aria-hidden viewBox="0 0 100 100" fill="none" preserveAspectRatio="none">
-          <rect x="1" y="1" width="98" height="98" stroke="#D9942B" strokeWidth="0.8"
-            strokeDasharray="400" strokeDashoffset="400" fill="none"
-            style={{ animation: 'drawFrame 2s ease-in-out 0.3s forwards' }}
-          />
-        </svg>
-        <style>{`@keyframes drawFrame { to { stroke-dashoffset: 0; } }`}</style>
+      <section className="relative bg-cream-grid pt-28 pb-12 sm:pt-32 sm:pb-16 px-5 md:px-8 overflow-hidden" aria-label="Contact hero">
+        {/* Symmetrically centered ornamental frame */}
+        <div
+          className="hidden sm:block absolute inset-x-6 md:inset-x-12 top-24 bottom-6 border border-vintage-amber/75 pointer-events-none"
+          aria-hidden="true"
+        />
 
-        <div className="relative z-10 max-w-5xl mx-auto text-center">
+        <div className="relative z-10 max-w-4xl mx-auto text-center">
           <SectionLabel className="mb-8">Get In Touch</SectionLabel>
           <h1
             ref={heroRef}
-            className="font-cinzel font-black text-vintage-maroon uppercase leading-none mb-6"
-            style={{ fontSize: 'clamp(3rem,7vw,5rem)' }}
+            className="font-cinzel font-black text-vintage-maroon uppercase leading-none mb-5"
+            style={{ fontSize: 'clamp(2.25rem, 6.5vw, 4.75rem)' }}
           >
-            Let&apos;s Start A Conversation
+            Start Your Story
           </h1>
-          <p className="font-cormorant italic text-vintage-charcoal/60 text-xl max-w-xl mx-auto">
-            Every great campaign begins with a single conversation. Let&apos;s have ours.
+          <p className="font-cormorant italic text-vintage-charcoal/80 text-xl md:text-2xl max-w-xl mx-auto mb-3">
+            Every strong brand partnership starts with an honest 30-minute conversation.
+          </p>
+          <p lang="hi" className="font-devanagari text-vintage-maroon font-bold text-base">
+            {BRAND.taglineHindi}
           </p>
         </div>
       </section>
 
-      {/* Contact grid */}
-      <section className="py-16 px-5 md:px-8 bg-halftone border-t-8 border-vintage-maroon" aria-label="Contact options and form">
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
-          {/* Left — info + WhatsApp */}
-          <div className="space-y-8">
+      {/* Contact grid — extra pb-24 clearance so FloatingWhatsApp never overlaps controls */}
+      <section
+        className="pt-16 pb-28 px-5 md:px-8 bg-halftone border-t-8 border-vintage-maroon"
+        aria-label="Contact options and form"
+      >
+        <div className="max-w-6xl mx-auto grid md:grid-cols-12 gap-10 lg:gap-12">
+          {/* Left — Info + Copyable Email + WhatsApp */}
+          <div className="md:col-span-5 space-y-7">
             <div>
-              <h2 className="font-cinzel font-black text-vintage-maroon text-2xl uppercase mb-6">Contact Details</h2>
+              <h2 className="font-cinzel font-black text-vintage-maroon text-2xl uppercase mb-6">
+                Direct Desk
+              </h2>
 
               <ul className="space-y-5">
-                {[
-                  { icon: Phone,  label: 'Phone',   value: BRAND.phone, href: `tel:${BRAND.phone}` },
-                  { icon: Mail,   label: 'Email',   value: BRAND.email, href: `mailto:${BRAND.email}` },
-                  { icon: MapPin, label: 'Address', value: 'Bhagalpur, Bihar, India 812001', href: '#' },
-                ].map(({ icon: Icon, label, value, href }) => (
-                  <li key={label} className="flex items-start gap-4">
-                    <div className="w-10 h-10 bg-vintage-maroon flex items-center justify-center flex-shrink-0 brutalist-border">
-                      <Icon size={16} className="text-vintage-amber" />
+                <li className="flex items-start gap-4">
+                  <div className="w-11 h-11 bg-vintage-maroon flex items-center justify-center flex-shrink-0 brutalist-border-thin">
+                    <Phone size={18} className="text-vintage-amber" aria-hidden />
+                  </div>
+                  <div>
+                    <p className="font-lato font-black text-[10px] uppercase tracking-[0.28em] text-vintage-amber-d">
+                      Phone
+                    </p>
+                    <a
+                      href={`tel:${BRAND.phone}`}
+                      className="font-lato font-bold text-vintage-charcoal hover:text-vintage-maroon transition-colors"
+                    >
+                      {BRAND.phone}
+                    </a>
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-4">
+                  <div className="w-11 h-11 bg-vintage-maroon flex items-center justify-center flex-shrink-0 brutalist-border-thin">
+                    <Mail size={18} className="text-vintage-amber" aria-hidden />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-lato font-black text-[10px] uppercase tracking-[0.28em] text-vintage-amber-d">
+                      Email
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={`mailto:${BRAND.email}`}
+                        className="font-lato font-bold text-vintage-charcoal hover:text-vintage-maroon transition-colors break-all"
+                      >
+                        {BRAND.email}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="inline-flex items-center gap-1 text-[10px] font-lato font-black uppercase tracking-wider px-2.5 py-1 border border-vintage-maroon/40 bg-vintage-cream-l text-vintage-maroon hover:bg-vintage-maroon hover:text-vintage-cream transition-colors"
+                        aria-label="Copy email address"
+                      >
+                        {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
+                        {copiedEmail ? 'Copied' : 'Copy'}
+                      </button>
                     </div>
-                    <div>
-                      <p className="font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-amber">{label}</p>
-                      <a href={href} className="font-lato text-vintage-charcoal hover:text-vintage-maroon transition-colors">{value}</a>
-                    </div>
-                  </li>
-                ))}
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-4">
+                  <div className="w-11 h-11 bg-vintage-maroon flex items-center justify-center flex-shrink-0 brutalist-border-thin">
+                    <MapPin size={18} className="text-vintage-amber" aria-hidden />
+                  </div>
+                  <div>
+                    <p className="font-lato font-black text-[10px] uppercase tracking-[0.28em] text-vintage-amber-d">
+                      Studio Location
+                    </p>
+                    <a
+                      href={BRAND.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-lato font-bold text-vintage-charcoal hover:text-vintage-maroon underline underline-offset-4 transition-colors"
+                    >
+                      {BRAND.addressLine}
+                    </a>
+                  </div>
+                </li>
               </ul>
             </div>
 
             <OrnamentalDivider />
 
             {/* WhatsApp card */}
-            <div className="brutalist-border p-6 bg-vintage-maroon relative overflow-hidden">
-              <div className="absolute inset-0 bg-halftone opacity-10" />
+            <div className="brutalist-border p-6 bg-vintage-maroon relative overflow-hidden text-vintage-cream">
+              <div className="absolute inset-0 bg-halftone opacity-10 pointer-events-none" />
               <div className="relative z-10">
-                <h3 className="font-cinzel font-black text-vintage-cream text-xl uppercase mb-3">
-                  Quick Chat on WhatsApp
+                <h3 className="font-cinzel font-black text-vintage-cream text-xl uppercase mb-2">
+                  Prefer WhatsApp?
                 </h3>
-                <p className="font-lato text-vintage-cream/70 text-sm mb-4">
-                  Get a response within 1 hour during business hours. Chat with us directly.
+                <p className="font-lato text-vintage-cream/85 text-sm mb-4">
+                  Message us directly in English, Hindi, or Hinglish for quick discovery call scheduling.
                 </p>
 
-                {/* Response time badge */}
-                <div className="flex items-center gap-2 mb-5 bg-vintage-charcoal/30 px-3 py-2 rounded-sm inline-flex">
+                <div className="inline-flex items-center gap-2 mb-5 bg-vintage-charcoal/40 px-3 py-2">
                   <span className="pulse-dot" />
                   <span className="font-lato font-bold text-vintage-cream text-xs">
-                    Typically responds in &lt; 1 hour
+                    Replies within 24 hours (usually &lt; 1 hour)
                   </span>
                 </div>
 
-                <div className="relative inline-flex">
-                  <span className="absolute inset-0 rounded-full bg-whatsapp animate-pulse-ring opacity-40" />
-                  <span className="absolute inset-0 rounded-full bg-whatsapp animate-pulse-ring-2 opacity-30" />
+                <div>
                   <a
-                    href={`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent('Namaste! I want to know more about Parchar India\'s services.')}`}
+                    href={buildWhatsAppFallbackUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="relative inline-flex items-center gap-3 bg-whatsapp text-white font-lato font-black uppercase tracking-widest px-6 py-3 text-sm rounded-sm brutalist-border hover:bg-green-600 transition-colors"
+                    className="inline-flex items-center justify-center gap-3 bg-whatsapp text-white font-lato font-black uppercase tracking-widest px-6 py-3.5 min-h-[44px] text-xs sm:text-sm brutalist-border-thin hover:bg-green-700 transition-colors w-full sm:w-auto"
                   >
                     <MessageCircle size={18} />
                     Chat Now on WhatsApp
@@ -236,255 +293,284 @@ export default function ContactPageClient() {
 
             {/* Business hours */}
             <div className="brutalist-border p-5 bg-vintage-cream">
-              <h3 className="font-cinzel font-black text-vintage-maroon uppercase mb-3">Business Hours</h3>
-              <ul className="space-y-1 font-lato text-sm text-vintage-charcoal/70">
-                <li className="flex justify-between"><span>Monday — Friday</span><span className="font-bold text-vintage-maroon">9:00 AM — 7:00 PM</span></li>
-                <li className="flex justify-between"><span>Saturday</span><span className="font-bold text-vintage-maroon">10:00 AM — 4:00 PM</span></li>
-                <li className="flex justify-between"><span>Sunday</span><span className="font-bold text-vintage-charcoal/40">Closed</span></li>
+              <h3 className="font-cinzel font-black text-vintage-maroon uppercase mb-3">
+                Studio Hours
+              </h3>
+              <ul className="space-y-1.5 font-lato text-sm text-vintage-charcoal/80">
+                <li className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+                  <span>Monday — Friday</span>
+                  <span className="font-bold text-vintage-maroon">9:00 AM — 7:00 PM IST</span>
+                </li>
+                <li className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+                  <span>Saturday</span>
+                  <span className="font-bold text-vintage-maroon">10:00 AM — 4:00 PM IST</span>
+                </li>
+                <li className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+                  <span>Sunday</span>
+                  <span className="font-bold text-vintage-charcoal/50">Closed</span>
+                </li>
               </ul>
             </div>
           </div>
 
-          {/* Right — Multi-Step Form */}
-          <div className="brutalist-border p-8 bg-vintage-cream brutalist-shadow">
+          {/* Right — Single-Screen 5-Field Semantic Form */}
+          <div className="md:col-span-7 brutalist-border p-6 sm:p-8 bg-vintage-cream brutalist-shadow">
             {formState === 'sent' ? (
-              /* Success State */
-              <div ref={successRef} className="flex flex-col items-center justify-center py-12 text-center" style={{ opacity: 0 }}>
-                <div className="w-24 h-24 mb-6 relative">
+              <div
+                className="flex flex-col items-center justify-center py-10 text-center"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="w-24 h-24 mb-5 relative">
                   <Image
-                    src="/STORYTELLER.svg"
-                    alt="Storyteller logo celebrating"
-                    width={96}
-                    height={96}
-                    className="object-contain ink-bleed-amber animate-breathe"
+                    src="/brand-lockup.webp"
+                    alt="Parchar India"
+                    fill
+                    sizes="96px"
+                    className="object-contain"
                   />
                 </div>
-                <CheckCircle size={48} className="text-vintage-amber mb-4" />
-                <h3 className="font-cinzel font-black text-vintage-maroon text-2xl uppercase mb-2">Message Received!</h3>
-                <p className="font-lato text-vintage-charcoal/70 mb-2">Your inquiry has been sent successfully.</p>
-                <p className="font-lato text-vintage-charcoal/50 text-sm">We&apos;ll get back to you within 24 hours.</p>
-
-                {/* Response badge */}
-                <div className="flex items-center gap-2 mt-6 bg-vintage-maroon px-4 py-2 brutalist-border-thin">
+                <CheckCircle size={44} className="text-vintage-forest mb-4" />
+                <h2 className="font-cinzel font-black text-vintage-maroon text-2xl uppercase mb-2">
+                  Story Inquiry Received
+                </h2>
+                <p className="font-lato text-vintage-charcoal/85 mb-2 max-w-md">
+                  Thank you, <strong>{form.name}</strong>. We have received your message and will reply within <strong>24 hours</strong>.
+                </p>
+                <div className="flex items-center gap-2 mt-4 mb-6 bg-vintage-maroon px-4 py-2 brutalist-border-thin">
                   <span className="pulse-dot" />
-                  <span className="font-lato font-bold text-vintage-cream text-xs">Expect a response within 1 hour</span>
+                  <span className="font-lato font-bold text-vintage-cream text-xs">
+                    24-Hour Reply Guarantee
+                  </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm({
+                      name: '',
+                      contact: '',
+                      business: '',
+                      service: '',
+                      message: '',
+                      consent: false,
+                      botField: '',
+                    })
+                    setFormState('idle')
+                  }}
+                  className="font-lato font-black text-xs uppercase tracking-widest text-vintage-maroon underline underline-offset-4 hover:text-vintage-amber-d py-2"
+                >
+                  Send Another Inquiry
+                </button>
               </div>
             ) : (
-              <>
-                {/* Step Progress Indicator */}
-                <div className="flex items-center justify-center gap-2 mb-8">
-                  {stepLabels.map((step, i) => {
-                    const StepIcon = step.icon
-                    return (
-                      <div key={i} className="flex items-center gap-2">
-                        <div className={`flex items-center gap-2 px-3 py-2 transition-all duration-300 ${
-                          i === currentStep
-                            ? 'bg-vintage-maroon text-vintage-cream brutalist-border-thin'
-                            : i < currentStep
-                            ? 'bg-vintage-amber text-vintage-maroon brutalist-border-thin'
-                            : 'bg-vintage-cream text-vintage-charcoal/40 border-2 border-vintage-charcoal/20'
-                        }`}>
-                          <StepIcon size={14} />
-                          <span className="font-lato font-black text-[10px] uppercase tracking-wider hidden sm:inline">
-                            {step.label}
-                          </span>
-                        </div>
-                        {i < stepLabels.length - 1 && (
-                          <div className={`w-8 h-[2px] ${i < currentStep ? 'bg-vintage-amber' : 'bg-vintage-charcoal/20'}`} />
-                        )}
-                      </div>
-                    )
-                  })}
+              <form
+                name="contact"
+                method="POST"
+                data-netlify="true"
+                netlify-honeypot="bot-field"
+                onSubmit={handleSubmit}
+                noValidate
+                className="space-y-5"
+              >
+                <input type="hidden" name="form-name" value="contact" />
+                <p className="hidden" aria-hidden="true">
+                  <label>
+                    Don&apos;t fill this out if you&apos;re human:{' '}
+                    <input
+                      name="bot-field"
+                      value={form.botField}
+                      onChange={(e) => setForm((prev) => ({ ...prev, botField: e.target.value }))}
+                    />
+                  </label>
+                </p>
+
+                <div className="border-b-2 border-vintage-maroon/15 pb-4">
+                  <h2 className="font-cinzel font-black text-vintage-maroon text-xl sm:text-2xl uppercase">
+                    Tell Us About Your Business
+                  </h2>
+                  <p className="font-lato text-vintage-charcoal/75 text-sm mt-1">
+                    5 quick fields. Direct human reply within 24 hours.
+                  </p>
                 </div>
 
-                <h2 className="font-cinzel font-black text-vintage-maroon text-xl uppercase mb-6 text-center">
-                  {stepLabels[currentStep].label}
-                </h2>
-
-                {/* Netlify Forms hidden form */}
-                <form name="contact" data-netlify="true" data-netlify-honeypot="bot-field" hidden>
-                  <input type="hidden" name="form-name" value="contact" />
-                  <input type="hidden" name="bot-field" />
-                  <input type="text" name="name" required />
-                  <input type="email" name="email" required />
-                  <input type="tel" name="phone" />
-                  <select name="service"><option></option></select>
-                  <select name="budget"><option></option></select>
-                  <textarea name="message" required></textarea>
-                </form>
-
-                <div ref={stepsContainerRef} className="relative overflow-hidden" style={{ minHeight: '320px' }}>
-                  {/* Step 1: Tell us about yourself */}
-                  <div ref={step0Ref} className={`w-full ${currentStep === 0 ? 'block' : 'hidden'}`}>
-                    <div className="space-y-5">
-                      <div>
-                        <label htmlFor="name" className="block font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-maroon mb-2">
-                          Full Name <span className="text-vintage-amber">*</span>
-                        </label>
-                        <input
-                          id="name"
-                          type="text"
-                          required
-                          value={form.name}
-                          onChange={e => setForm(prev => ({ ...prev, name: e.target.value }))}
-                          className="w-full bg-transparent border-b-2 border-vintage-maroon/30 focus:border-vintage-amber py-3 font-lato text-vintage-charcoal outline-none transition-colors placeholder:text-vintage-charcoal/30"
-                          placeholder="Your full name"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="email" className="block font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-maroon mb-2">
-                          Email Address <span className="text-vintage-amber">*</span>
-                        </label>
-                        <input
-                          id="email"
-                          type="email"
-                          required
-                          value={form.email}
-                          onChange={e => setForm(prev => ({ ...prev, email: e.target.value }))}
-                          className="w-full bg-transparent border-b-2 border-vintage-maroon/30 focus:border-vintage-amber py-3 font-lato text-vintage-charcoal outline-none transition-colors placeholder:text-vintage-charcoal/30"
-                          placeholder="you@example.com"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="phone" className="block font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-maroon mb-2">
-                          Phone Number
-                        </label>
-                        <input
-                          id="phone"
-                          type="tel"
-                          value={form.phone}
-                          onChange={e => setForm(prev => ({ ...prev, phone: e.target.value }))}
-                          className="w-full bg-transparent border-b-2 border-vintage-maroon/30 focus:border-vintage-amber py-3 font-lato text-vintage-charcoal outline-none transition-colors placeholder:text-vintage-charcoal/30"
-                          placeholder="+91 XXXXX XXXXX"
-                        />
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => form.name && form.email && goToStep(1)}
-                      disabled={!form.name || !form.email}
-                      className="mt-8 w-full bg-vintage-maroon text-vintage-cream font-lato font-black uppercase tracking-widest py-4 brutalist-border active-press hover:bg-vintage-amber hover:text-vintage-maroon transition-colors flex items-center justify-center gap-3 disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      Next Step
-                      <ArrowRight size={16} />
-                    </button>
-                  </div>
-
-                  {/* Step 2: What do you need? */}
-                  <div ref={step1Ref} className="w-full hidden">
-                    <div className="space-y-5">
-                      <div>
-                        <label htmlFor="service" className="block font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-maroon mb-2">
-                          Service Interested In
-                        </label>
-                        <select
-                          id="service"
-                          value={form.service}
-                          onChange={e => setForm(prev => ({ ...prev, service: e.target.value }))}
-                          className="w-full bg-vintage-cream border-b-2 border-vintage-maroon/30 focus:border-vintage-amber py-3 font-lato text-vintage-charcoal outline-none transition-colors"
-                        >
-                          <option value="">Select a service...</option>
-                          {SERVICE_OPTIONS.map(s => (
-                            <option key={s.value} value={s.value}>{s.label}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label htmlFor="budget" className="block font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-maroon mb-2">
-                          Budget Range
-                        </label>
-                        <select
-                          id="budget"
-                          value={form.budget}
-                          onChange={e => setForm(prev => ({ ...prev, budget: e.target.value }))}
-                          className="w-full bg-vintage-cream border-b-2 border-vintage-maroon/30 focus:border-vintage-amber py-3 font-lato text-vintage-charcoal outline-none transition-colors"
-                        >
-                          <option value="">Select budget range...</option>
-                          {BUDGET_OPTIONS.map(b => (
-                            <option key={b} value={b}>{b}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label htmlFor="message" className="block font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-maroon mb-2">
-                          Your Message <span className="text-vintage-amber">*</span>
-                        </label>
-                        <textarea
-                          id="message"
-                          rows={4}
-                          required
-                          value={form.message}
-                          onChange={e => setForm(prev => ({ ...prev, message: e.target.value }))}
-                          className="w-full bg-transparent border-b-2 border-vintage-maroon/30 focus:border-vintage-amber py-3 font-lato text-vintage-charcoal outline-none transition-colors resize-none placeholder:text-vintage-charcoal/30"
-                          placeholder="Tell us about your brand and what you're looking for..."
-                        />
-                      </div>
-                    </div>
-                    <div className="flex gap-3 mt-8">
-                      <button
-                        onClick={() => goToStep(0)}
-                        className="flex-1 border-4 border-vintage-maroon text-vintage-maroon font-lato font-black uppercase tracking-widest py-4 hover:bg-vintage-maroon hover:text-vintage-cream transition-colors flex items-center justify-center gap-2"
-                      >
-                        <ArrowLeft size={16} />
-                        Back
-                      </button>
-                      <button
-                        onClick={() => form.message && goToStep(2)}
-                        disabled={!form.message}
-                        className="flex-[2] bg-vintage-maroon text-vintage-cream font-lato font-black uppercase tracking-widest py-4 brutalist-border active-press hover:bg-vintage-amber hover:text-vintage-maroon transition-colors flex items-center justify-center gap-3 disabled:opacity-40 disabled:cursor-not-allowed"
-                      >
-                        Review
-                        <ArrowRight size={16} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Step 3: Confirm & Send */}
-                  <div ref={step2Ref} className="w-full hidden">
-                    <div className="space-y-4">
-                      <h3 className="font-cinzel font-black text-vintage-maroon uppercase text-base mb-4">Review Your Details</h3>
-
-                      {[
-                        { label: 'Name', value: form.name },
-                        { label: 'Email', value: form.email },
-                        { label: 'Phone', value: form.phone || 'Not provided' },
-                        { label: 'Service', value: SERVICE_OPTIONS.find(s => s.value === form.service)?.label || form.service || 'Not selected' },
-                        { label: 'Budget', value: form.budget || 'Not selected' },
-                      ].map(({ label, value }) => (
-                        <div key={label} className="flex justify-between items-center py-2 border-b border-vintage-maroon/10">
-                          <span className="font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-amber">{label}</span>
-                          <span className="font-lato text-vintage-charcoal text-sm">{value}</span>
-                        </div>
-                      ))}
-
-                      <div className="py-2">
-                        <span className="font-lato font-black text-[10px] uppercase tracking-[0.3em] text-vintage-amber block mb-2">Message</span>
-                        <p className="font-lato text-vintage-charcoal text-sm bg-vintage-cream-l p-3 brutalist-border-thin">
-                          {form.message}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex gap-3 mt-8">
-                      <button
-                        onClick={() => goToStep(1)}
-                        className="flex-1 border-4 border-vintage-maroon text-vintage-maroon font-lato font-black uppercase tracking-widest py-4 hover:bg-vintage-maroon hover:text-vintage-cream transition-colors flex items-center justify-center gap-2"
-                      >
-                        <ArrowLeft size={16} />
-                        Edit
-                      </button>
-                      <button
-                        onClick={handleSubmit}
-                        disabled={formState === 'sending'}
-                        className="flex-[2] bg-vintage-maroon text-vintage-cream font-lato font-black uppercase tracking-widest py-4 brutalist-border active-press hover:bg-vintage-amber hover:text-vintage-maroon transition-colors flex items-center justify-center gap-3 disabled:opacity-60"
-                      >
-                        <Send size={16} />
-                        {formState === 'sending' ? 'Sending...' : 'Send My Inquiry'}
-                      </button>
-                    </div>
-                  </div>
+                {/* 1. Name */}
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="block font-lato font-black text-[11px] uppercase tracking-[0.22em] text-vintage-maroon mb-1.5"
+                  >
+                    1. Your Name <span className="text-vintage-amber-d">*</span>
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                    className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors placeholder:text-vintage-charcoal/40"
+                    placeholder="e.g., Ananya Verma"
+                  />
                 </div>
-              </>
+
+                {/* 2. Phone / Email */}
+                <div>
+                  <label
+                    htmlFor="contact-info"
+                    className="block font-lato font-black text-[11px] uppercase tracking-[0.22em] text-vintage-maroon mb-1.5"
+                  >
+                    2. Phone / WhatsApp or Email <span className="text-vintage-amber-d">*</span>
+                  </label>
+                  <input
+                    id="contact-info"
+                    name="contact"
+                    type="text"
+                    required
+                    value={form.contact}
+                    onChange={(e) => setForm((prev) => ({ ...prev, contact: e.target.value }))}
+                    className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors placeholder:text-vintage-charcoal/40"
+                    placeholder="+91 98XXX XXXXX or you@business.com"
+                  />
+                </div>
+
+                {/* 3. Business / Brand Name */}
+                <div>
+                  <label
+                    htmlFor="contact-business"
+                    className="block font-lato font-black text-[11px] uppercase tracking-[0.22em] text-vintage-maroon mb-1.5"
+                  >
+                    3. Business / Brand Name
+                  </label>
+                  <input
+                    id="contact-business"
+                    name="business"
+                    type="text"
+                    value={form.business}
+                    onChange={(e) => setForm((prev) => ({ ...prev, business: e.target.value }))}
+                    className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors placeholder:text-vintage-charcoal/40"
+                    placeholder="e.g., Bhagalpur Silk House"
+                  />
+                </div>
+
+                {/* 4. Service / Plan */}
+                <div>
+                  <label
+                    htmlFor="contact-service"
+                    className="block font-lato font-black text-[11px] uppercase tracking-[0.22em] text-vintage-maroon mb-1.5"
+                  >
+                    4. How Can We Help?
+                  </label>
+                  <select
+                    id="contact-service"
+                    name="service"
+                    value={form.service}
+                    onChange={(e) => setForm((prev) => ({ ...prev, service: e.target.value }))}
+                    className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors"
+                  >
+                    <option value="">Select a service or plan...</option>
+                    {SERVICE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 5. Message */}
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="block font-lato font-black text-[11px] uppercase tracking-[0.22em] text-vintage-maroon mb-1.5"
+                  >
+                    5. Your Story & Goals <span className="text-vintage-amber-d">*</span>
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={4}
+                    required
+                    value={form.message}
+                    onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
+                    className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors resize-y placeholder:text-vintage-charcoal/40"
+                    placeholder="Tell us what your business does, your city, and what kind of growth you want..."
+                  />
+                </div>
+
+                {/* Required Unchecked DPDP Consent Checkbox */}
+                <div className="pt-1">
+                  <label
+                    htmlFor="contact-consent"
+                    className="flex items-start gap-3 cursor-pointer text-xs sm:text-sm font-lato text-vintage-charcoal/85"
+                  >
+                    <input
+                      id="contact-consent"
+                      name="consent"
+                      type="checkbox"
+                      required
+                      checked={form.consent}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, consent: e.target.checked }))
+                      }
+                      className="mt-1 w-5 h-5 accent-[#7A1E1E] flex-shrink-0 cursor-pointer"
+                    />
+                    <span>
+                      I consent to Parchar India collecting and using the details above solely to respond to my inquiry, in line with the{' '}
+                      <Link
+                        href="/privacy-policy"
+                        className="font-bold text-vintage-maroon underline underline-offset-2 hover:text-vintage-amber-d"
+                      >
+                        Privacy Policy (DPDP Act)
+                      </Link>
+                      . <span className="text-vintage-amber-d font-bold">*</span>
+                    </span>
+                  </label>
+                </div>
+
+                {/* Inline Error Feedback + WhatsApp/Email Fallback */}
+                {formState === 'error' && errorMessage && (
+                  <div
+                    role="alert"
+                    className="bg-vintage-maroon/10 border-2 border-vintage-maroon p-4 text-sm font-lato text-vintage-maroon space-y-3"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <AlertCircle size={18} className="flex-shrink-0 mt-0.5" />
+                      <p className="font-bold">{errorMessage}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-3 pt-1">
+                      <a
+                        href={buildWhatsAppFallbackUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-whatsapp text-white font-black text-xs uppercase tracking-wider px-4 py-2.5"
+                      >
+                        <MessageCircle size={14} />
+                        Send via WhatsApp Instead
+                      </a>
+                      <a
+                        href={`mailto:${BRAND.email}?subject=${encodeURIComponent(`Inquiry from ${form.name || 'Website Visitor'}`)}&body=${encodeURIComponent(form.message)}`}
+                        className="inline-flex items-center gap-2 bg-vintage-maroon text-vintage-cream font-black text-xs uppercase tracking-wider px-4 py-2.5"
+                      >
+                        <Mail size={14} />
+                        Email {BRAND.email}
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={formState === 'sending'}
+                    className="w-full bg-vintage-maroon text-vintage-cream font-lato font-black text-xs sm:text-sm uppercase tracking-widest py-4 min-h-[48px] brutalist-border brutalist-shadow-sm active-press hover:bg-vintage-amber hover:text-vintage-maroon transition-colors flex items-center justify-center gap-3 disabled:opacity-60"
+                  >
+                    <Send size={16} />
+                    {formState === 'sending' ? 'Sending Your Inquiry...' : 'Send My Story Inquiry'}
+                  </button>
+                  <p className="font-lato text-xs text-vintage-charcoal/70 text-center mt-3">
+                    24-hour reply promise · Zero spam · Direct response from our Bhagalpur studio
+                  </p>
+                </div>
+              </form>
             )}
           </div>
         </div>

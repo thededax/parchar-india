@@ -21,9 +21,6 @@
   --color-charcoal:       #282B2B;
   --color-whatsapp:       #25D366;
 
-  /* Typography — CSS custom properties injected by next/font/google on <html> */
-  /* --font-cinzel, --font-lato, --font-cormorant are set by next/font via class names */
-
   /* Brutalist Design */
   --border-thick:   4px solid var(--color-maroon);
   --border-thin:    2px solid var(--color-maroon);
@@ -52,6 +49,7 @@
 
 html {
   scroll-behavior: auto; /* Lenis handles smooth scroll */
+  scroll-padding-top: 88px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -61,23 +59,35 @@ body {
   color: var(--color-charcoal);
   font-family: var(--font-lato, 'Lato', sans-serif);
   line-height: 1.7;
-  overflow-x: hidden;
-  cursor: none;
-  border: 8px solid var(--color-maroon);
+  overflow-x: clip; /* Preserves position: sticky descendants */
+  cursor: auto;
+  border: 4px solid var(--color-maroon);
   min-height: 100vh;
 }
 
-/* Remove custom cursor on touch devices */
-@media (pointer: coarse) {
-  body { cursor: auto; }
-  .custom-cursor { display: none !important; }
+@media (min-width: 640px) {
+  body {
+    border-width: 6px;
+  }
+}
+
+@media (min-width: 768px) {
+  body {
+    border-width: 8px;
+  }
 }
 
 /* ═══════════════════════════════════
    BRUTALIST DESIGN SYSTEM
    ═══════════════════════════════════ */
 .brutalist-border {
-  border: 4px solid var(--color-maroon);
+  border: 3px solid var(--color-maroon);
+}
+
+@media (min-width: 640px) {
+  .brutalist-border {
+    border-width: 4px;
+  }
 }
 
 .brutalist-border-thin {
@@ -85,7 +95,13 @@ body {
 }
 
 .brutalist-shadow {
-  box-shadow: var(--shadow-amber);
+  box-shadow: 5px 5px 0px 0px var(--color-amber);
+}
+
+@media (min-width: 640px) {
+  .brutalist-shadow {
+    box-shadow: var(--shadow-amber);
+  }
 }
 
 .brutalist-shadow-maroon {
@@ -104,7 +120,7 @@ body {
 }
 
 /* ═══════════════════════════════════
-   HALFTONE PATTERN
+   HALFTONE & PARCHMENT TEXTURES
    ═══════════════════════════════════ */
 .bg-halftone {
   background-image: radial-gradient(rgba(217, 148, 43, 0.25) 20%, transparent 20%);
@@ -117,8 +133,16 @@ body {
 }
 
 .bg-halftone-maroon {
-  background-image: radial-gradient(rgba(122, 30, 30, 0.15) 20%, transparent 20%);
+  background-image: radial-gradient(rgba(122, 30, 30, 0.16) 20%, transparent 20%);
   background-size: 8px 8px;
+}
+
+.bg-cream-grid {
+  background-color: var(--color-cream);
+  background-image:
+    linear-gradient(to right, rgba(122, 30, 30, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(122, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 /* ═══════════════════════════════════
@@ -139,12 +163,12 @@ body {
    INK BLEED EFFECT (Mascot)
    ═══════════════════════════════════ */
 .ink-bleed {
-  filter: grayscale(100%) contrast(400%) brightness(0.85) blur(0.4px);
+  filter: contrast(115%);
   mix-blend-mode: multiply;
 }
 
 .ink-bleed-amber {
-  filter: sepia(100%) saturate(400%) hue-rotate(5deg) contrast(150%);
+  filter: sepia(40%) saturate(160%);
   mix-blend-mode: multiply;
 }
 
@@ -167,19 +191,15 @@ body {
 }
 
 /* ═══════════════════════════════════
-   VERTICAL TEXT
-   ═══════════════════════════════════ */
-.vertical-text {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-}
-
-/* ═══════════════════════════════════
    TYPOGRAPHY UTILITIES
    ═══════════════════════════════════ */
-.font-cinzel    { font-family: var(--font-cinzel, 'Cinzel', serif); }
-.font-lato      { font-family: var(--font-lato, 'Lato', sans-serif); }
-.font-cormorant { font-family: var(--font-cormorant, 'Cormorant Garamond', serif); }
+.font-cinzel     { font-family: var(--font-cinzel, 'Cinzel', serif); }
+.font-lato       { font-family: var(--font-lato, 'Lato', sans-serif); }
+.font-cormorant  { font-family: var(--font-cormorant, 'Cormorant Garamond', serif); }
+.font-devanagari {
+  font-family: var(--font-devanagari, 'Noto Sans Devanagari', sans-serif);
+  letter-spacing: normal !important;
+}
 
 /* ═══════════════════════════════════
    SELECTION COLOR
@@ -209,26 +229,6 @@ html.lenis {
 }
 
 /* ═══════════════════════════════════
-   CUSTOM CURSOR
-   ═══════════════════════════════════ */
-.custom-cursor {
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  will-change: transform;
-  mix-blend-mode: multiply;
-}
-
-/* ═══════════════════════════════════
-   GSAP OVERFLOW CLIP FOR SPLITTEXT
-   ═══════════════════════════════════ */
-.split-overflow {
-  overflow: hidden;
-}
-
-/* ═══════════════════════════════════
    PREFERS REDUCED MOTION
    ═══════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
@@ -236,6 +236,7 @@ html.lenis {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -248,77 +249,14 @@ html.lenis {
 }
 
 /* ═══════════════════════════════════
-   HORIZONTAL SCROLL SECTION
+   UTILITY SCROLLBAR HIDE
    ═══════════════════════════════════ */
-.h-scroll-track {
-  display: flex;
-  flex-wrap: nowrap;
-  will-change: transform;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-
-/* ═══════════════════════════════════
-   PORTFOLIO CARD HOVER OVERLAY
-   ═══════════════════════════════════ */
-.portfolio-overlay {
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.portfolio-card:hover .portfolio-overlay {
-  transform: scaleY(1);
-}
-
-.portfolio-card:hover img {
-  transform: scale(1.05);
-}
-
-/* ═══════════════════════════════════
-   SECTION TRANSITIONS
-   ═══════════════════════════════════ */
-.section-fade-in {
-  opacity: 0;
-  transform: translateY(40px);
-}
-
-/* ═══════════════════════════════════
-   OFFSET BACKGROUND EFFECT
-   ═══════════════════════════════════ */
-.bg-offset {
-  position: relative;
-}
-.bg-offset::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: -10px;
-  bottom: -10px;
-  background: var(--color-amber);
-  z-index: -1;
-  border: 2px solid var(--color-maroon);
-}
-
-/* ═══════════════════════════════════
-   MARQUEE TESTIMONIALS
-   ═══════════════════════════════════ */
-@keyframes marquee-left {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-@keyframes marquee-right {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
-}
-.marquee-left {
-  animation: marquee-left 30s linear infinite;
-}
-.marquee-right {
-  animation: marquee-right 30s linear infinite;
-}
-.marquee-track:hover .marquee-left,
-.marquee-track:hover .marquee-right {
-  animation-play-state: paused;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* ═══════════════════════════════════
@@ -333,22 +271,32 @@ html.lenis {
 }
 
 /* ═══════════════════════════════════
-   PORTFOLIO CARD GRADIENTS
+   HERITAGE PORTFOLIO CARD SURFACES (Parcharak Palette)
    ═══════════════════════════════════ */
-.card-kumar-electronics {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+.card-heritage-maroon {
+  background-color: #7A1E1E;
+  background-image: radial-gradient(rgba(217, 148, 43, 0.14) 18%, transparent 18%);
+  background-size: 10px 10px;
 }
-.card-priya-boutique {
-  background: linear-gradient(135deg, #2d1b69 0%, #11998e 100%);
+.card-heritage-amber {
+  background-color: #5C1616;
+  background-image: radial-gradient(rgba(232, 184, 75, 0.18) 18%, transparent 18%);
+  background-size: 10px 10px;
 }
-.card-singh-construction {
-  background: linear-gradient(135deg, #373B44 0%, #4286f4 100%);
+.card-heritage-forest {
+  background-color: #1F3D2E;
+  background-image: radial-gradient(rgba(217, 148, 43, 0.15) 18%, transparent 18%);
+  background-size: 10px 10px;
 }
-.card-bhagalpur-sweets {
-  background: linear-gradient(135deg, #c94b4b 0%, #4b134f 100%);
+.card-heritage-charcoal {
+  background-color: #282B2B;
+  background-image: radial-gradient(rgba(217, 148, 43, 0.14) 18%, transparent 18%);
+  background-size: 10px 10px;
 }
-.card-bihar-travel {
-  background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+.card-heritage-deep-maroon {
+  background-color: #4A1111;
+  background-image: radial-gradient(rgba(245, 235, 208, 0.1) 18%, transparent 18%);
+  background-size: 10px 10px;
 }
 
 /* ═══════════════════════════════════
@@ -357,18 +305,10 @@ html.lenis {
 .faq-answer {
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: max-height 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 .faq-answer.open {
-  max-height: 400px;
-}
-
-/* ═══════════════════════════════════
-   TIMELINE DRAWING
-   ═══════════════════════════════════ */
-.timeline-line-draw {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
+  max-height: 900px;
 }
 
 /* ═══════════════════════════════════
@@ -378,7 +318,6 @@ html.lenis {
   0% { clip-path: inset(0 100% 100% 0); }
   25% { clip-path: inset(0 0 100% 0); }
   50% { clip-path: inset(0 0 0 0); }
-  75% { clip-path: inset(0 0 0 0); }
   100% { clip-path: inset(0 0 0 0); }
 }
 .gold-border-draw {
@@ -392,31 +331,6 @@ html.lenis {
 .group:hover .gold-border-draw {
   opacity: 1;
   animation: border-draw 0.6s ease forwards;
-}
-
-/* ═══════════════════════════════════
-   WORD REVEAL (About Page)
-   ═══════════════════════════════════ */
-.word-reveal-dim {
-  opacity: 0.15;
-  transition: opacity 0.1s ease;
-}
-
-/* ═══════════════════════════════════
-   WIZARD STEPS
-   ═══════════════════════════════════ */
-.wizard-step {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-}
-
-/* ═══════════════════════════════════
-   PINNED SECTION
-   ═══════════════════════════════════ */
-.pin-spacer {
-  will-change: transform;
 }
 
 /* ═══════════════════════════════════
@@ -436,56 +350,126 @@ html.lenis {
 }
 
 /* ═══════════════════════════════════
-   HORIZONTAL SCROLL PORTFOLIO
-   ═══════════════════════════════════ */
-.portfolio-h-card {
-  flex-shrink: 0;
-  width: 75vw;
-  height: 80vh;
-  position: relative;
-  overflow: hidden;
-}
-
-@media (max-width: 768px) {
-  .portfolio-h-card {
-    width: 90vw;
-    height: 70vh;
-  }
-}
-
-/* Grain overlay on hover */
-.grain-overlay {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.12'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 2;
-}
-.portfolio-h-card:hover .grain-overlay {
-  opacity: 1;
-}
-
-/* ═══════════════════════════════════
-   PRICING TOGGLE
+   PRICING TOGGLE (Equal-Width Grid)
    ═══════════════════════════════════ */
 .pricing-toggle {
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
   background: var(--color-cream-deep);
   border: 3px solid var(--color-maroon);
   padding: 4px;
+  max-width: 100%;
 }
 .pricing-toggle-pill {
   position: absolute;
   top: 4px;
+  left: 4px;
   height: calc(100% - 8px);
-  width: 50%;
+  width: calc(50% - 4px);
   background: var(--color-maroon);
-  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 .pricing-toggle-pill.annual {
   transform: translateX(100%);
+}
+
+/* ═══════════════════════════════════
+   HERO RESPONSIVE ORIENTATION STAGE
+   Matches JS (min-width: 768px && width >= height)
+   so portrait tablets (768x1024) use the crisp
+   16:9 book stage + below-book narrative layout.
+   ═══════════════════════════════════ */
+.hero-sticky-stage {
+  display: flex;
+  flex-direction: column;
+}
+.hero-book-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+}
+.hero-book-img {
+  object-fit: contain;
+}
+.hero-landscape-only,
+.hero-landscape-block {
+  display: none;
+}
+.hero-portrait-only {
+  display: flex;
+}
+.hero-portrait-only--hidden {
+  display: none !important;
+}
+.hero-beat-overlay {
+  position: relative;
+  flex: 1 1 0%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hero-beat-overlay--hidden {
+  display: none;
+}
+
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+  .hero-outer-section {
+    padding-top: 0 !important;
+  }
+  .hero-sticky-stage {
+    display: block;
+    top: 0 !important;
+    height: 100vh !important;
+  }
+  .hero-sticky-stage--reduced {
+    min-height: 88vh !important;
+    height: auto !important;
+  }
+  .hero-book-stage {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  .hero-book-img {
+    object-fit: cover;
+    object-position: 42% 50%;
+  }
+  .hero-landscape-only {
+    display: flex;
+  }
+  .hero-landscape-block {
+    display: block;
+  }
+  .hero-portrait-only {
+    display: none !important;
+  }
+  .hero-beat-overlay {
+    position: absolute;
+    inset: 0;
+    flex: none;
+  }
+  .hero-beat-overlay--hidden {
+    display: flex;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-16px);
+  }
+  .hero-beat2-overlay {
+    position: absolute;
+    inset: auto;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0;
+  }
+  .hero-beat2-overlay--hidden {
+    display: flex;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 16px);
+  }
 }
 

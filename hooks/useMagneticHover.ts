@@ -8,6 +8,12 @@ export function useMagneticHover(strength = 0.4) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
+      return
+    }
 
     const ctx = gsap.context(() => {
       const onMove = (e: MouseEvent) => {

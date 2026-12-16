@@ -8,6 +8,10 @@ export default function ScrollProgress() {
   useEffect(() => {
     const bar = barRef.current
     if (!bar) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      bar.style.display = 'none'
+      return
+    }
 
     const ctx = gsap.context(() => {
       gsap.to(bar, {

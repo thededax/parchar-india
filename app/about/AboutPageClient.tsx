@@ -1,49 +1,76 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { gsap, ScrollTrigger } from '@/lib/gsap'
-import { splitTextIntoChars, splitTextIntoWords } from '@/lib/splitText'
+import Image from 'next/image'
+import { gsap } from '@/lib/gsap'
+import { safeRevealElements } from '@/lib/safeReveal'
 import SectionLabel from '@/components/ui/SectionLabel'
 import StampBadge from '@/components/ui/StampBadge'
 import OrnamentalDivider from '@/components/ui/OrnamentalDivider'
 import { PROCESS_STEPS, BRAND } from '@/constants/content'
+import { FOUNDER_CONFIG } from '@/constants/siteContent'
+import { Award, MapPin, Sparkles, Globe } from 'lucide-react'
 
 const TRUST_BADGES = [
-  { icon: '🏆', label: "Bihar's Premier Agency" },
-  { icon: '📍', label: 'Based in Bhagalpur' },
-  { icon: '⚡', label: 'Est. 2024' },
-  { icon: '🌐', label: 'Serving All India' },
+  { icon: Award, label: 'Story-First Craft' },
+  { icon: MapPin, label: 'Rooted in Bhagalpur' },
+  { icon: Sparkles, label: 'Practical AI Systems' },
+  { icon: Globe, label: 'Serving All India' },
 ]
 
 export default function AboutPageClient() {
   const heroRef = useRef<HTMLHeadingElement>(null)
   const timelineRef = useRef<HTMLDivElement>(null)
   const timelineLineRef = useRef<SVGLineElement>(null)
-  const missionRef = useRef<HTMLParagraphElement>(null)
-  const visionRef = useRef<HTMLParagraphElement>(null)
+  const mobileTimelineRef = useRef<HTMLDivElement>(null)
+  const mobileLineRef = useRef<HTMLDivElement>(null)
 
-  // Hero headline clip-path reveal
   useEffect(() => {
     if (!heroRef.current) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
     const ctx = gsap.context(() => {
       gsap.from(heroRef.current!, {
-        clipPath: 'inset(0 100% 0 0)',
-        duration: 1.4,
-        ease: 'power4.inOut',
-        delay: 0.3,
+        y: 28,
+        opacity: 0,
+        duration: 0.9,
+        ease: 'power3.out',
       })
     }, heroRef)
     return () => ctx.revert()
   }, [])
 
-  // Animated timeline
   useEffect(() => {
     const timeline = timelineRef.current
     const line = timelineLineRef.current
-    if (!timeline || !line) return
+    const mobileTimeline = mobileTimelineRef.current
+    const mobileLine = mobileLineRef.current
 
-    const ctx = gsap.context(() => {
-      // Draw the line
+    const cleanupNodes = timeline
+      ? safeRevealElements(timeline.querySelectorAll('.timeline-node'), {
+          y: 16,
+          duration: 0.45,
+          stagger: 0.08,
+        })
+      : () => {}
+
+    const cleanupMobileSteps = mobileTimeline
+      ? safeRevealElements(mobileTimeline.querySelectorAll('.mobile-timeline-step'), {
+          y: 20,
+          duration: 0.5,
+          stagger: 0.08,
+        })
+      : () => {}
+
+    const cleanupBadges = safeRevealElements(document.querySelectorAll('.trust-badge-card'), {
+      y: 20,
+      duration: 0.5,
+      stagger: 0.06,
+    })
+
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      if (!timeline || !line) return
       const lineLength = line.getTotalLength()
       gsap.set(line, { strokeDasharray: lineLength, strokeDashoffset: lineLength })
 
@@ -52,237 +79,253 @@ export default function AboutPageClient() {
         ease: 'none',
         scrollTrigger: {
           trigger: timeline,
-          start: 'top 60%',
-          end: 'bottom 60%',
+          start: 'top 78%',
+          end: 'bottom 58%',
           scrub: 1,
         },
       })
-
-      // Step nodes pop in
-      const nodes = gsap.utils.toArray<HTMLElement>('.timeline-node')
-      nodes.forEach((node, i) => {
-        gsap.fromTo(node,
-          { scale: 0, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 0.5,
-            ease: 'back.out(1.7)',
-            scrollTrigger: {
-              trigger: node,
-              start: 'top 75%',
-              once: true,
-            },
-            delay: i * 0.1,
-          }
-        )
-      })
-
-      // Step content fades up
-      const contents = gsap.utils.toArray<HTMLElement>('.timeline-content')
-      contents.forEach((content, i) => {
-        gsap.fromTo(content,
-          { y: 30, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.7,
-            ease: 'parchar.reveal',
-            scrollTrigger: {
-              trigger: content,
-              start: 'top 80%',
-              once: true,
-            },
-            delay: i * 0.1,
-          }
-        )
-      })
-    }, timeline)
-
-    return () => ctx.revert()
-  }, [])
-
-  // Word-by-word reveal for Mission & Vision
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const setupWordReveal = (el: HTMLElement | null) => {
-        if (!el) return
-        const result = splitTextIntoWords(el)
-        result.words.forEach(word => {
-          word.style.opacity = '0.15'
-          word.classList.add('word-reveal-dim')
-        })
-
-        gsap.to(result.words, {
-          opacity: 1,
-          stagger: 0.1,
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 70%',
-            end: 'bottom 30%',
-            scrub: true,
-          },
-        })
-      }
-
-      setupWordReveal(missionRef.current)
-      setupWordReveal(visionRef.current)
     })
 
-    return () => ctx.revert()
+    mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+      if (!mobileTimeline || !mobileLine) return
+      gsap.fromTo(
+        mobileLine,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          transformOrigin: 'top',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: mobileTimeline,
+            start: 'top 80%',
+            end: 'bottom 60%',
+            scrub: 0.8,
+          },
+        }
+      )
+    })
+
+    return () => {
+      cleanupNodes()
+      cleanupMobileSteps()
+      cleanupBadges()
+      mm.revert()
+    }
   }, [])
 
   return (
     <>
       {/* Hero */}
-      <section className="relative min-h-[70vh] bg-vintage-maroon overflow-hidden flex items-end pt-32" aria-label="About hero">
-        <div className="absolute inset-0 bg-halftone-maroon opacity-20" />
-        <div className="absolute right-6 top-20 opacity-10 select-none pointer-events-none" aria-hidden>
-          <StampBadge size={200} animate={false} />
+      <section
+        className="relative bg-cream-grid pt-28 pb-12 sm:pt-32 sm:pb-16 px-5 md:px-8 border-b-8 border-vintage-maroon overflow-hidden"
+        aria-label="About hero"
+      >
+        {/* Symmetrically centered ornamental frame */}
+        <div
+          className="hidden sm:block absolute inset-x-6 md:inset-x-12 top-24 bottom-6 border border-vintage-amber/75 pointer-events-none"
+          aria-hidden="true"
+        />
+        <div className="hidden md:block absolute right-16 bottom-10 opacity-15 select-none pointer-events-none" aria-hidden>
+          <StampBadge size={160} animate={false} />
         </div>
-        <div className="relative z-10 px-5 md:px-8 pb-20 max-w-5xl">
-          <SectionLabel className="mb-8 opacity-50">Our Story</SectionLabel>
+        <div className="relative z-10 max-w-5xl mx-auto">
+          <SectionLabel className="mb-6">
+            Our Story
+          </SectionLabel>
           <h1
             ref={heroRef}
-            className="font-cinzel font-black text-vintage-cream uppercase leading-none mb-6 about-headline"
-            style={{ fontSize: 'clamp(3rem,8vw,6rem)', clipPath: 'inset(0 0% 0 0)' }}
+            className="font-cinzel font-black text-vintage-maroon uppercase leading-none mb-5"
+            style={{ fontSize: 'clamp(2.5rem, 7.5vw, 5.5rem)' }}
           >
             THE LEGEND<br />
-            <span className="text-vintage-amber">OF THE</span><br />
+            <span className="text-vintage-amber-d">OF THE</span><br />
             PARCHARAK
           </h1>
-          <p className="font-cormorant italic text-vintage-cream/70 text-2xl max-w-xl">
+          <p className="font-cormorant italic text-vintage-charcoal/85 text-xl md:text-2xl max-w-2xl mb-3">
             Before algorithms, there was the voice. Before feeds, the town square.
+          </p>
+          <p lang="hi" className="font-devanagari text-vintage-forest font-bold text-lg">
+            {BRAND.taglineHindi}
           </p>
         </div>
       </section>
 
       {/* Genesis story */}
-      <section className="py-24 px-5 md:px-8 bg-vintage-cream border-b-8 border-vintage-maroon" aria-label="Brand story">
+      <section
+        className="py-24 px-5 md:px-8 bg-vintage-cream-l border-b-8 border-vintage-maroon"
+        aria-label="Brand story"
+      >
         <div className="max-w-3xl mx-auto">
-          <SectionLabel className="mb-6">[ THE GENESIS ]</SectionLabel>
+          <SectionLabel className="mb-6">The Genesis</SectionLabel>
           <h2 className="font-cinzel font-black text-vintage-maroon text-h2 uppercase leading-none mb-6">
-            Born in<br /><span className="text-vintage-amber">Bhagalpur</span>
+            Born in<br />
+            <span className="text-vintage-amber-d">Bhagalpur</span>
           </h2>
-          <div className="font-lato text-vintage-charcoal/80 text-lg leading-relaxed space-y-4">
+          <div className="font-lato text-vintage-charcoal/85 text-lg leading-relaxed space-y-4">
             <p>
-              Parchar India was founded in 2024 with a single conviction: that Indian businesses deserve world-class marketing that truly understands their culture, their customers, and their community.
+              Parchar India was founded in {BRAND.established} with a single conviction: Indian businesses deserve story-first marketing that truly understands their culture, their customers, and their community.
             </p>
             <p>
-              The name &quot;Parchar&quot; — meaning &quot;proclamation&quot; or &quot;spreading the word&quot; — is not an accident. It is our philosophy. We are the modern-day town criers (Parcharaks), carrying your brand&apos;s message to every corner of the digital landscape.
+              The name &ldquo;Parchar&rdquo; — meaning &ldquo;proclamation&rdquo; or &ldquo;spreading the word&rdquo; — is our Brand DNA. We are the modern-day town criers (Parcharaks), turning the authentic story behind a business into a clear, memorable, commercially useful growth engine.
             </p>
             <p>
-              Based in Bhagalpur, Bihar&apos;s silk city, we blend the strategic precision of global marketing with the cultural intelligence of a local partner.
+              Based in Bhagalpur, Bihar&apos;s silk city, we combine storytelling, brand identity, digital marketing, and practical AI-powered growth systems — removing repetitive friction so business owners grow with consistency and trust.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Founder / Team Section */}
-      <section className="py-24 px-5 md:px-8 bg-vintage-cream border-b-8 border-vintage-maroon" aria-label="Our team">
-        <div className="max-w-3xl mx-auto text-center">
-          <SectionLabel className="mb-6">Our Team</SectionLabel>
-          <h2 className="font-cinzel font-black text-vintage-maroon text-h2 uppercase leading-none mb-12">
-            The People<br /><span className="text-vintage-amber">Behind Parchar</span>
+      {/* Founder's Note Section (No fake placeholder text or generic "P" avatar) */}
+      <section
+        className="py-24 px-5 md:px-8 bg-cream-grid border-b-8 border-vintage-maroon"
+        aria-label="Founder's Note"
+      >
+        <div className="max-w-4xl mx-auto">
+          <SectionLabel className="mb-6">{FOUNDER_CONFIG.displayTitle}</SectionLabel>
+          <h2 className="font-cinzel font-black text-vintage-maroon text-h2 uppercase leading-none text-center mb-12">
+            The Craft<br />
+            <span className="text-vintage-amber-d">Behind Parchar</span>
           </h2>
 
-          {/* Founder Card */}
-          <div className="inline-block brutalist-border p-8 bg-vintage-cream brutalist-shadow text-center max-w-sm mx-auto">
-            {/* Avatar placeholder */}
-            <div className="w-28 h-28 mx-auto mb-6 rounded-full bg-vintage-maroon brutalist-border flex items-center justify-center">
-              <span className="font-cinzel font-black text-vintage-amber text-3xl">P</span>
+          <div className="brutalist-border p-7 sm:p-10 bg-vintage-cream brutalist-shadow grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            {/* Emblem or Configured Portrait */}
+            <div className="md:col-span-4 flex flex-col items-center text-center">
+              <div className="relative w-44 h-44 sm:w-48 sm:h-48 brutalist-border bg-vintage-cream-l overflow-hidden mb-4">
+                <Image
+                  src={FOUNDER_CONFIG.portraitSrc || '/mascot.png'}
+                  alt={FOUNDER_CONFIG.portraitAlt}
+                  fill
+                  sizes="192px"
+                  className={
+                    FOUNDER_CONFIG.portraitSrc
+                      ? 'object-cover'
+                      : 'object-contain p-2 ink-bleed'
+                  }
+                />
+              </div>
+              {FOUNDER_CONFIG.fullName && (
+                <h3 className="font-cinzel font-black text-vintage-maroon text-lg uppercase">
+                  {FOUNDER_CONFIG.fullName}
+                </h3>
+              )}
+              <p className="font-lato font-black text-vintage-amber-d text-xs uppercase tracking-widest mt-1">
+                {FOUNDER_CONFIG.role}
+              </p>
             </div>
-            <h3 className="font-cinzel font-black text-vintage-maroon text-xl uppercase mb-1">Founder</h3>
-            <p className="font-lato font-bold text-vintage-amber text-sm uppercase tracking-widest mb-4">Founder & Creative Director</p>
-            <OrnamentalDivider className="mb-4" />
-            <p className="font-lato text-vintage-charcoal/70 text-sm leading-relaxed">
-              Driven by the vision of transforming how Bihar&apos;s businesses communicate with the world. Blending cultural insight with modern marketing strategy.
-            </p>
-            <p className="font-lato text-vintage-charcoal/40 text-xs mt-4 italic">
-              ⚠️ Photo coming soon — replace with actual founder image
-            </p>
+
+            {/* Typographic Founder's Note */}
+            <div className="md:col-span-8">
+              <blockquote className="font-cormorant italic text-vintage-maroon text-2xl leading-snug mb-4">
+                &ldquo;{FOUNDER_CONFIG.quote}&rdquo;
+              </blockquote>
+              <OrnamentalDivider className="mb-5" />
+              <div className="space-y-3 font-lato text-vintage-charcoal/85 text-sm sm:text-base leading-relaxed">
+                {FOUNDER_CONFIG.paragraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Mission & Vision — Word-by-word scroll reveal */}
+      {/* Mission & Vision */}
       <section className="py-24 px-5 md:px-8 bg-halftone" aria-label="Mission and Vision">
         <div className="max-w-5xl mx-auto">
-          <SectionLabel className="mb-16">Mission & Vision</SectionLabel>
+          <SectionLabel className="mb-12">Mission & Vision</SectionLabel>
           <div className="grid md:grid-cols-2 gap-8">
             <div className="brutalist-border p-8 bg-vintage-maroon text-vintage-cream brutalist-shadow">
-              <h2 className="font-cinzel font-black text-2xl uppercase mb-4 text-vintage-amber">Our Mission</h2>
+              <h2 className="font-cinzel font-black text-2xl uppercase mb-4 text-vintage-amber">
+                Our Mission
+              </h2>
               <OrnamentalDivider className="mb-6 opacity-30" />
-              <p ref={missionRef} className="font-lato text-vintage-cream/80 text-lg leading-relaxed">
-                To empower Indian businesses with marketing strategies that are rooted in cultural truth and powered by digital precision — so every brand we touch becomes unforgettable.
+              <p className="font-lato text-vintage-cream/90 text-lg leading-relaxed">
+                To make the real story behind every Indian business visible, memorable, and commercially useful — uniting cultural honesty, refined craft, and practical AI-powered growth systems.
               </p>
             </div>
-            <div className="brutalist-border p-8 bg-vintage-amber text-vintage-maroon brutalist-shadow-maroon rotate-1">
+            <div className="brutalist-border p-8 bg-vintage-amber text-vintage-maroon brutalist-shadow-maroon md:rotate-1">
               <h2 className="font-cinzel font-black text-2xl uppercase mb-4">Our Vision</h2>
               <OrnamentalDivider className="mb-6 opacity-30" />
-              <p ref={visionRef} className="font-lato text-vintage-maroon/80 text-lg leading-relaxed">
-                To become India&apos;s most trusted regional marketing agency — the name that every business owner in Bihar recommends when someone asks, &quot;Who tells the best brand stories?&quot;
+              <p className="font-lato text-vintage-maroon/90 text-lg leading-relaxed">
+                To become India&apos;s most trusted story-first growth partner — the name business owners across Bihar and beyond recommend when someone asks, &ldquo;Who tells brand stories people genuinely feel?&rdquo;
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Process Timeline — Animated SVG */}
-      <section className="py-24 px-5 md:px-8 bg-vintage-forest text-vintage-cream" aria-label="Our process">
+      {/* Process Timeline — Aligned SVG Line */}
+      <section
+        className="py-24 px-5 md:px-8 bg-vintage-forest text-vintage-cream"
+        aria-label="Our process"
+      >
         <div className="max-w-5xl mx-auto">
-          <SectionLabel className="mb-16 opacity-50">How We Work</SectionLabel>
+          <SectionLabel tone="light" className="mb-8">
+            How We Work
+          </SectionLabel>
           <h2 className="font-cinzel font-black text-h2 text-vintage-cream uppercase mb-16">
             Our Process
           </h2>
 
           {/* Desktop: Horizontal Timeline */}
           <div ref={timelineRef} className="hidden md:block relative">
-            {/* SVG Timeline Line */}
-            <svg className="absolute top-8 left-0 w-full h-2 overflow-visible" aria-hidden>
+            {/* SVG Timeline Line centered vertically at top-6 (half of w-12 h-12 = 24px) */}
+            <svg className="absolute top-6 left-0 w-full h-1 overflow-visible" aria-hidden="true">
               <line
                 ref={timelineLineRef}
-                x1="0"
+                x1="10%"
                 y1="0"
-                x2="100%"
+                x2="90%"
                 y2="0"
                 stroke="#D9942B"
                 strokeWidth="3"
               />
             </svg>
 
-            <div className="flex justify-between relative">
-              {PROCESS_STEPS.map((step, i) => (
-                <div key={step.number} className="flex-1 relative px-3">
-                  {/* Node circle */}
-                  <div
-                    className="timeline-node w-12 h-12 bg-vintage-amber brutalist-border flex items-center justify-center mx-auto mb-6 relative z-10"
-                    style={{ opacity: 0 }}
-                  >
-                    <span className="font-cinzel font-black text-vintage-maroon text-sm">{step.number}</span>
+            <div className="grid grid-cols-5 gap-4 relative">
+              {PROCESS_STEPS.map((step) => (
+                <div key={step.number} className="relative px-2">
+                  <div className="timeline-node w-12 h-12 bg-vintage-amber brutalist-border flex items-center justify-center mx-auto mb-6 relative z-10">
+                    <span className="font-cinzel font-black text-vintage-maroon text-sm">
+                      {step.number}
+                    </span>
                   </div>
 
-                  {/* Content */}
-                  <div className="timeline-content text-center" style={{ opacity: 0 }}>
-                    <h3 className="font-cinzel font-black text-vintage-cream uppercase text-lg mb-2">{step.title}</h3>
-                    <p className="font-lato text-vintage-cream/60 text-sm leading-relaxed">{step.description}</p>
+                  <div className="timeline-content text-center">
+                    <h3 className="font-cinzel font-black text-vintage-cream uppercase text-base lg:text-lg mb-2">
+                      {step.title}
+                    </h3>
+                    <p className="font-lato text-vintage-cream/80 text-sm leading-relaxed">
+                      {step.description}
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Mobile: Vertical Timeline */}
-          <div className="md:hidden relative pl-8">
-            <div className="absolute left-4 top-0 bottom-0 w-[3px] bg-vintage-amber/30" />
-            {PROCESS_STEPS.map((step, i) => (
-              <div key={step.number} className="relative pb-10 last:pb-0">
-                <div className="absolute left-[-20px] top-0 w-10 h-10 bg-vintage-amber brutalist-border flex items-center justify-center z-10">
-                  <span className="font-cinzel font-black text-vintage-maroon text-xs">{step.number}</span>
+          {/* Mobile: Vertical Timeline with ScrollTrigger line draw */}
+          <div ref={mobileTimelineRef} className="md:hidden relative pl-14">
+            <div className="absolute left-5 -translate-x-1/2 top-2 bottom-2 w-[3px] bg-vintage-amber/20" aria-hidden />
+            <div
+              ref={mobileLineRef}
+              className="absolute left-5 -translate-x-1/2 top-2 bottom-2 w-[3px] bg-vintage-amber origin-top"
+              aria-hidden
+            />
+            {PROCESS_STEPS.map((step) => (
+              <div key={step.number} className="mobile-timeline-step relative pb-10 last:pb-0">
+                <div className="absolute left-[-56px] top-0 w-10 h-10 bg-vintage-amber brutalist-border flex items-center justify-center z-10">
+                  <span className="font-cinzel font-black text-vintage-maroon text-xs">
+                    {step.number}
+                  </span>
                 </div>
-                <div className="pl-6 pt-1">
-                  <h3 className="font-cinzel font-black text-vintage-cream uppercase text-lg mb-2">{step.title}</h3>
-                  <p className="font-lato text-vintage-cream/60 text-sm leading-relaxed">{step.description}</p>
+                <div className="pt-1">
+                  <h3 className="font-cinzel font-black text-vintage-cream uppercase text-lg mb-1.5">
+                    {step.title}
+                  </h3>
+                  <p className="font-lato text-vintage-cream/80 text-sm leading-relaxed">
+                    {step.description}
+                  </p>
                 </div>
               </div>
             ))}
@@ -291,19 +334,27 @@ export default function AboutPageClient() {
       </section>
 
       {/* Trust Badges */}
-      <section className="py-16 px-5 md:px-8 bg-vintage-cream border-t-8 border-b-8 border-vintage-maroon" aria-label="Trust signals">
+      <section
+        className="py-16 px-5 md:px-8 bg-vintage-cream border-t-8 border-b-8 border-vintage-maroon"
+        aria-label="Core credentials"
+      >
         <div className="max-w-4xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {TRUST_BADGES.map((badge, i) => (
-              <div
-                key={i}
-                className="brutalist-border p-6 text-center group hover:-translate-y-1 hover:shadow-brutalist transition-all duration-300 bg-vintage-cream relative overflow-hidden"
-              >
-                <div className="gold-border-draw" />
-                <div className="text-4xl mb-3">{badge.icon}</div>
-                <p className="font-cinzel font-black text-vintage-maroon text-sm uppercase">{badge.label}</p>
-              </div>
-            ))}
+            {TRUST_BADGES.map((badge, i) => {
+              const Icon = badge.icon
+              return (
+                <div
+                  key={i}
+                  className="trust-badge-card brutalist-border p-5 sm:p-6 text-center group hover:-translate-y-1 hover:shadow-brutalist transition-all duration-300 bg-vintage-cream relative overflow-hidden"
+                >
+                  <div className="gold-border-draw" />
+                  <Icon size={28} className="mx-auto mb-3 text-vintage-amber-d" aria-hidden />
+                  <p className="font-cinzel font-black text-vintage-maroon text-xs sm:text-sm uppercase">
+                    {badge.label}
+                  </p>
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -311,10 +362,14 @@ export default function AboutPageClient() {
       {/* CTA */}
       <section className="py-20 px-5 md:px-8 bg-vintage-cream text-center">
         <h2 className="font-cinzel font-black text-h2 text-vintage-maroon uppercase mb-6">
-          Ready to Write<br /><span className="text-vintage-amber">Your Story?</span>
+          Ready to Craft<br />
+          <span className="text-vintage-amber-d">Your Story?</span>
         </h2>
-        <Link href="/contact" className="inline-block bg-vintage-maroon text-vintage-cream font-lato font-black uppercase tracking-widest px-10 py-4 brutalist-border brutalist-shadow active-press hover:bg-vintage-amber hover:text-vintage-maroon transition-colors">
-          Get In Touch
+        <Link
+          href="/contact"
+          className="inline-block bg-vintage-maroon text-vintage-cream font-lato font-black uppercase tracking-widest px-10 py-4 brutalist-border brutalist-shadow active-press hover:bg-vintage-amber hover:text-vintage-maroon transition-colors"
+        >
+          Start Your Story
         </Link>
       </section>
     </>

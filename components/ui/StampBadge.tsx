@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 interface StampBadgeProps {
   text?: string
   size?: number
@@ -11,6 +13,8 @@ export default function StampBadge({
   className = '',
   animate = true,
 }: StampBadgeProps) {
+  const pathId = useId()
+
   return (
     <div
       className={`relative flex items-center justify-center rounded-full brutalist-border bg-vintage-maroon ${animate ? 'animate-spin-seal' : ''} ${className}`}
@@ -18,12 +22,12 @@ export default function StampBadge({
     >
       <svg viewBox="0 0 100 100" className="w-full h-full text-vintage-cream p-2">
         <path
-          id="stamp-curve"
+          id={pathId}
           d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
           fill="transparent"
         />
         <text className="text-[10px] font-bold uppercase tracking-widest" fill="currentColor" fontSize="10">
-          <textPath href="#stamp-curve">{text}</textPath>
+          <textPath href={`#${pathId}`}>{text}</textPath>
         </text>
       </svg>
     </div>
