@@ -106,9 +106,9 @@ export const WHY_US = [
   },
   {
     icon: '◆',
-    title: 'The Parcharak Philosophy',
+    title: 'The Parchar India Philosophy',
     description:
-      'Before feeds and algorithms, the Parcharak earned trust face-to-face. We blend the warmth of real word-of-mouth with the reach of digital storytelling.',
+      'Before feeds and algorithms, trust was earned face-to-face. At Parchar India, we blend the warmth of real word-of-mouth with the reach of digital storytelling.',
   },
   {
     icon: '◆',

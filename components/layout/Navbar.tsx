@@ -60,8 +60,8 @@ export default function Navbar() {
           >
             <div className="relative w-9 h-9 lg:w-10 lg:h-10 flex-shrink-0">
               <Image
-                src="/brand-mark.webp"
-                alt="Parchar India PI monogram"
+                src="/brand-mark.svg"
+                alt="Parchar India monogram"
                 width={40}
                 height={40}
                 unoptimized

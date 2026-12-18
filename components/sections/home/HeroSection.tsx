@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { gsap } from '@/lib/gsap'
 import { BRAND } from '@/constants/content'
-import { ArrowRight, PhoneCall } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 
 const FRAME_COUNT = 65
 const getFrameSrc = (index: number) =>
@@ -334,33 +334,18 @@ export default function HeroSection() {
           }`}
         >
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 bg-vintage-maroon/95 border-2 border-vintage-amber px-2.5 py-0.5 sm:px-3 sm:py-1 mb-2.5 sm:mb-3 lg:mb-5">
-              <span className="w-2 h-2 rounded-full bg-vintage-amber" aria-hidden />
-              <span className="font-lato font-black text-[9px] sm:text-[10px] uppercase tracking-[0.24em] sm:tracking-[0.28em] text-vintage-cream">
-                Bhagalpur · Bihar · India
-              </span>
-            </div>
-
             <h1
-              className="font-cinzel font-black text-vintage-cream uppercase leading-[1.02] mb-2 lg:mb-3"
-              style={{ fontSize: 'clamp(1.75rem, 4.8vw, 4.25rem)' }}
+              className="font-cinzel font-black text-vintage-cream uppercase leading-[1.06] mb-4 lg:mb-5 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
+              style={{ fontSize: 'clamp(1.65rem, 3.8vw, 3.4rem)' }}
             >
-              {BRAND.tagline}
+              Turn Your Business Story{' '}
+              <span className="text-vintage-amber">Into Customer Growth</span>
             </h1>
 
-            <p className="font-cormorant italic text-vintage-amber-l text-base sm:text-xl lg:text-2xl leading-snug mb-1.5 sm:mb-2 lg:mb-3">
-              Every Business Has A Story. We Turn Yours Into Growth.
-            </p>
-
-            <p
-              lang="hi"
-              className="font-devanagari text-vintage-cream text-sm sm:text-lg mb-3 lg:mb-4"
-            >
-              {BRAND.taglineHindi}
-            </p>
-
-            <p className="hidden sm:block font-lato text-vintage-cream/85 text-sm lg:text-base leading-relaxed max-w-md mb-5 lg:mb-6">
-              {BRAND.brandThought} Story-first branding, digital marketing, and AI-powered growth systems.
+            <p className="border-l-2 border-vintage-amber pl-4 font-lato text-vintage-cream/90 text-sm sm:text-base lg:text-lg leading-relaxed max-w-md mb-6 lg:mb-7">
+              We help Indian businesses get noticed and win customers through{' '}
+              <span className="text-vintage-amber-l font-semibold">brand storytelling</span>{' '}
+              and practical AI marketing.
             </p>
 
             {/* Above-the-fold CTAs */}
@@ -377,13 +362,6 @@ export default function HeroSection() {
                 className="border-2 border-vintage-cream/80 bg-[#19110D]/70 text-vintage-cream font-lato font-black text-[11px] sm:text-xs uppercase tracking-widest px-4 py-2.5 sm:px-5 sm:py-3.5 min-h-[44px] hover:bg-vintage-cream hover:text-vintage-maroon transition-colors inline-flex items-center"
               >
                 Explore Work
-              </Link>
-              <Link
-                href="/contact?service=marketing-strategy"
-                className="hidden sm:inline-flex items-center gap-1.5 font-lato font-bold text-xs uppercase tracking-wider text-vintage-amber-l hover:text-vintage-cream underline underline-offset-4 py-2"
-              >
-                <PhoneCall size={13} />
-                Book a Free 30-Min Call
               </Link>
             </div>
 

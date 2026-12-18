@@ -75,8 +75,13 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: BRAND_CONFIG.name }],
   icons: {
-    icon: '/brand-mark.png',
-    apple: '/brand-mark.png',
+    icon: [
+      { url: '/brand-mark.svg?v=3', type: 'image/svg+xml' },
+      { url: '/brand-mark.png?v=3', type: 'image/png', sizes: '512x512' },
+      { url: '/favicon.ico?v=3', type: 'image/x-icon' },
+    ],
+    shortcut: '/favicon.ico?v=3',
+    apple: '/brand-mark.png?v=3',
   },
   openGraph: {
     title: 'Parchar India — We Craft Stories',

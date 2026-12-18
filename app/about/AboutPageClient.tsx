@@ -137,9 +137,9 @@ export default function AboutPageClient() {
             className="font-cinzel font-black text-vintage-maroon uppercase leading-none mb-5"
             style={{ fontSize: 'clamp(2.5rem, 7.5vw, 5.5rem)' }}
           >
-            THE LEGEND<br />
-            <span className="text-vintage-amber-d">OF THE</span><br />
-            PARCHARAK
+            THE STORY<br />
+            <span className="text-vintage-amber-d">BEHIND</span><br />
+            PARCHAR INDIA
           </h1>
           <p className="font-cormorant italic text-vintage-charcoal/85 text-xl md:text-2xl max-w-2xl mb-3">
             Before algorithms, there was the voice. Before feeds, the town square.
@@ -166,7 +166,7 @@ export default function AboutPageClient() {
               Parchar India was founded in {BRAND.established} with a single conviction: Indian businesses deserve story-first marketing that truly understands their culture, their customers, and their community.
             </p>
             <p>
-              The name &ldquo;Parchar&rdquo; — meaning &ldquo;proclamation&rdquo; or &ldquo;spreading the word&rdquo; — is our Brand DNA. We are the modern-day town criers (Parcharaks), turning the authentic story behind a business into a clear, memorable, commercially useful growth engine.
+              The name &ldquo;Parchar&rdquo; — meaning &ldquo;proclamation&rdquo; or &ldquo;spreading the word&rdquo; — is our Brand DNA. At Parchar India, we turn the authentic story behind a business into a clear, memorable, commercially useful growth engine.
             </p>
             <p>
               Based in Bhagalpur, Bihar&apos;s silk city, we combine storytelling, brand identity, digital marketing, and practical AI-powered growth systems — removing repetitive friction so business owners grow with consistency and trust.

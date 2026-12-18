@@ -151,7 +151,7 @@ export default function Footer() {
         <OrnamentalDivider className="mb-8 opacity-40" />
 
         {/* Bottom strip */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-10 text-center md:text-left">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-6 text-center md:text-left">
           <p className="font-lato text-vintage-cream/70 text-xs">
             © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
           </p>
@@ -167,6 +167,12 @@ export default function Footer() {
             </Link>
           </div>
         </div>
+
+        {/* Studio credit */}
+        <p className="text-center font-lato text-[11px] uppercase tracking-[0.22em] text-vintage-cream/45 mb-8">
+          Built &amp; Designed by{' '}
+          <span className="text-vintage-amber-l/85 font-semibold">GrowtivAI</span>
+        </p>
       </div>
 
       {/* Giant Brand Name */}

@@ -34,11 +34,11 @@ export const FOUNDER_CONFIG = {
   // [CLIENT INPUT REQUIRED]: Set portraitSrc to a real portrait path under /public (e.g. '/images/founder.webp')
   // Leave null to display the authentic Parcharak woodcut emblem (/mascot.png) instead of a placeholder.
   portraitSrc: null as string | null,
-  portraitAlt: 'Parcharak woodcut town-crier emblem representing Parchar India',
+  portraitAlt: 'Parchar India woodcut town-crier emblem',
   quote: 'Marketing becomes powerful when a business story is not only told, but felt.',
   paragraphs: [
     'We started Parchar India in Bhagalpur with a quiet conviction: local and regional Indian businesses carry extraordinary legacy, craft, and trust — yet most digital marketing treats them like disposable templates.',
-    'Before algorithms, there was the Parcharak — the town crier whose voice carried news people actually believed. Our work brings that same human honesty into modern branding, storytelling, and practical AI-powered growth systems.',
+    'Before algorithms, there was the town crier whose voice carried news people actually believed. Parchar India brings that same human honesty into modern branding, storytelling, and practical AI-powered growth systems.',
     'We do not sell overnight vanity spikes. We sit with founders, listen to what built their reputation offline, and turn that truth into a brand story and digital engine built to compound over years.',
   ],
 }

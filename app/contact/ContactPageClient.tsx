@@ -323,9 +323,10 @@ export default function ContactPageClient() {
               >
                 <div className="w-24 h-24 mb-5 relative">
                   <Image
-                    src="/brand-lockup.webp"
+                    src="/brand-lockup.svg"
                     alt="Parchar India"
                     fill
+                    unoptimized
                     sizes="96px"
                     className="object-contain"
                   />
