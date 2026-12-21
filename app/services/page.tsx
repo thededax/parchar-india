@@ -4,7 +4,7 @@ import { BRAND_CONFIG } from '@/constants/siteContent'
 import { SERVICES_FAQ_DATA } from '@/constants/content'
 
 export const metadata: Metadata = {
-  title: 'Services & Pricing — Story-First Marketing & AI Systems',
+  title: 'Services — Story-First Marketing & AI Systems',
   description:
     'Explore Parchar India services: Social Media Management, Content Creation, Brand Identity, Digital Advertising, Website Design, and AI-Powered Growth Systems.',
   alternates: { canonical: `${BRAND_CONFIG.website}/services` },

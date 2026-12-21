@@ -55,17 +55,22 @@ export default function ManifestoSection() {
         <SectionLabel className="mb-10 md:mb-14">Parchar India Manifesto</SectionLabel>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center mb-16 md:mb-20">
-          {/* Left: Clean editorial frame for Woodcut Mascot Illustration */}
+          {/* Left: Warm editorial still-life photograph matching the hero desk */}
           <div ref={mascotRef} className="lg:col-span-5">
-            <div className="relative aspect-square w-full overflow-hidden border border-vintage-maroon/20 bg-[#FBF6EC] p-6 sm:p-8 shadow-[0_20px_50px_-15px_rgba(74,14,14,0.12)]">
-              <Image
-                src="/mascot.png"
-                alt="Woodcut illustration of a Parchar India town crier carrying a megaphone through a heritage street"
-                fill
-                sizes="(max-width: 1024px) 100vw, 420px"
-                className="object-contain p-4 ink-bleed"
-              />
-            </div>
+            <figure className="m-0">
+              <div className="relative aspect-[3/4] w-full overflow-hidden shadow-[0_24px_60px_-20px_rgba(40,22,12,0.28)]">
+                <Image
+                  src="/manifesto-craft.jpg"
+                  alt="Warm wooden studio desk with carved Indian lotus and geometric printing blocks, brass fountain pen resting on deckled cream paper with architectural pavilion sketches, fabric swatches, and the corner of a matte charcoal storyboard tablet"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 460px"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 font-cormorant italic text-sm text-vintage-charcoal/70">
+                Fig. 01 — Hand-inked craft beside modern growth systems.
+              </figcaption>
+            </figure>
           </div>
 
           {/* Right: Clear, minimal editorial hierarchy */}

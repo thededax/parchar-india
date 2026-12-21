@@ -300,18 +300,6 @@ html.lenis {
 }
 
 /* ═══════════════════════════════════
-   FAQ ACCORDION
-   ═══════════════════════════════════ */
-.faq-answer {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-.faq-answer.open {
-  max-height: 900px;
-}
-
-/* ═══════════════════════════════════
    GOLD BORDER DRAW (Service Cards)
    ═══════════════════════════════════ */
 @keyframes border-draw {
@@ -350,126 +338,39 @@ html.lenis {
 }
 
 /* ═══════════════════════════════════
-   PRICING TOGGLE (Equal-Width Grid)
+   HERO RESPONSIVE PHOTO STAGE
+   Uncropped 16:9 photo + dark copy panel on mobile/portrait;
+   full-bleed edge-to-edge desk backdrop on landscape desktop/tablet.
    ═══════════════════════════════════ */
-.pricing-toggle {
-  position: relative;
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--color-cream-deep);
-  border: 3px solid var(--color-maroon);
-  padding: 4px;
-  max-width: 100%;
-}
-.pricing-toggle-pill {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  height: calc(100% - 8px);
-  width: calc(50% - 4px);
-  background: var(--color-maroon);
-  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-.pricing-toggle-pill.annual {
-  transform: translateX(100%);
-}
-
-/* ═══════════════════════════════════
-   HERO RESPONSIVE ORIENTATION STAGE
-   Matches JS (min-width: 768px && width >= height)
-   so portrait tablets (768x1024) use the crisp
-   16:9 book stage + below-book narrative layout.
-   ═══════════════════════════════════ */
-.hero-sticky-stage {
+.hero-stage {
   display: flex;
   flex-direction: column;
 }
-.hero-book-stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  flex-shrink: 0;
-}
-.hero-book-img {
-  object-fit: contain;
-}
-.hero-landscape-only,
-.hero-landscape-block {
+.hero-scrim-landscape {
   display: none;
 }
-.hero-portrait-only {
-  display: flex;
-}
-.hero-portrait-only--hidden {
-  display: none !important;
-}
-.hero-beat-overlay {
-  position: relative;
-  flex: 1 1 0%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.hero-beat-overlay--hidden {
-  display: none;
+.hero-scrim-portrait {
+  display: block;
 }
 
 @media (min-width: 768px) and (min-aspect-ratio: 1/1) {
-  .hero-outer-section {
-    padding-top: 0 !important;
+  .hero-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: clamp(500px, min(calc(100svh - 72px), 57vw), 900px);
   }
-  .hero-sticky-stage {
-    display: block;
-    top: 0 !important;
-    height: 100vh !important;
-  }
-  .hero-sticky-stage--reduced {
-    min-height: 88vh !important;
-    height: auto !important;
-  }
-  .hero-book-stage {
+  .hero-media {
     position: absolute;
     inset: 0;
     aspect-ratio: auto;
     height: 100%;
   }
-  .hero-book-img {
-    object-fit: cover;
-    object-position: 42% 50%;
-  }
-  .hero-landscape-only {
-    display: flex;
-  }
-  .hero-landscape-block {
+  .hero-scrim-landscape {
     display: block;
   }
-  .hero-portrait-only {
-    display: none !important;
-  }
-  .hero-beat-overlay {
-    position: absolute;
-    inset: 0;
-    flex: none;
-  }
-  .hero-beat-overlay--hidden {
-    display: flex;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-16px);
-  }
-  .hero-beat2-overlay {
-    position: absolute;
-    inset: auto;
-    bottom: 2.5rem;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 0;
-  }
-  .hero-beat2-overlay--hidden {
-    display: flex;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, 16px);
+  .hero-scrim-portrait {
+    display: none;
   }
 }
 

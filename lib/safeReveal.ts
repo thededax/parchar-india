@@ -8,10 +8,20 @@ interface SafeRevealOptions {
   start?: string
 }
 
+let refreshTimer: number | null = null
+function scheduleRefresh() {
+  if (typeof window === 'undefined') return
+  if (refreshTimer !== null) window.clearTimeout(refreshTimer)
+  refreshTimer = window.setTimeout(() => {
+    refreshTimer = null
+    ScrollTrigger.refresh()
+  }, 60)
+}
+
 /**
- * GSAP ScrollTrigger.batch() reveal helper with mobile-aware batching,
- * prefers-reduced-motion compliance, and scroll-jump safety so elements
- * never remain stranded at opacity: 0 after fast scroll or hash jumps.
+ * GSAP ScrollTrigger.batch() reveal helper with crisp, non-sluggish reveals,
+ * coalesced ScrollTrigger refreshes, prefers-reduced-motion compliance, and
+ * self-detaching scroll-jump safety so elements never stay faded mid-scroll.
  */
 export function safeRevealElements(
   elements: Element[] | NodeListOf<Element>,
@@ -21,21 +31,28 @@ export function safeRevealElements(
   if (list.length === 0) return () => {}
 
   const {
-    y = 24,
-    duration = 0.6,
-    stagger = 0.08,
-    ease = 'power3.out',
-    start = 'top 92%',
+    y = 20,
+    duration = 0.42,
+    stagger = 0.05,
+    ease = 'parchar.reveal',
+    start = 'top 95%',
   } = options
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    list.forEach((el) => gsap.set(el, { opacity: 1, y: 0, clearProps: 'transform,opacity' }))
+    list.forEach((el) => gsap.set(el, { autoAlpha: 1, y: 0, clearProps: 'transform,opacity,visibility' }))
     return () => {}
   }
 
   const pending = new Set<HTMLElement>()
   const triggerByEl = new Map<HTMLElement, ScrollTrigger>()
-  const revealThreshold = () => window.innerHeight + 60
+  const revealThreshold = () => window.innerHeight + 120
+  let scrollListenerAttached = false
+
+  const detachScrollListener = () => {
+    if (!scrollListenerAttached) return
+    window.removeEventListener('scroll', checkVisibleOnScroll)
+    scrollListenerAttached = false
+  }
 
   const revealBatch = (batch: HTMLElement[]) => {
     const ready = batch.filter((el) => pending.has(el))
@@ -45,6 +62,8 @@ export function safeRevealElements(
       triggerByEl.get(el)?.kill()
       triggerByEl.delete(el)
     })
+    if (pending.size === 0) detachScrollListener()
+
     gsap.to(ready, {
       opacity: 1,
       y: 0,
@@ -56,7 +75,22 @@ export function safeRevealElements(
     })
   }
 
-  // Elements already in or above the viewport stay immediately visible
+  const checkVisibleOnScroll = () => {
+    if (pending.size === 0) {
+      detachScrollListener()
+      return
+    }
+    const threshold = revealThreshold()
+    const ready: HTMLElement[] = []
+    pending.forEach((el) => {
+      if (el.getBoundingClientRect().top <= threshold) {
+        ready.push(el)
+      }
+    })
+    revealBatch(ready)
+  }
+
+  // Elements already in or near the viewport stay immediately visible
   const pendingList: HTMLElement[] = []
   list.forEach((el) => {
     const rect = el.getBoundingClientRect()
@@ -77,7 +111,7 @@ export function safeRevealElements(
     batchTriggers = ScrollTrigger.batch(pendingList, {
       start,
       once: true,
-      interval: 0.08,
+      interval: 0.04,
       batchMax: () => (window.innerWidth < 768 ? 2 : 6),
       onEnter: (targets) => {
         revealBatch(targets.filter((t): t is HTMLElement => t instanceof HTMLElement))
@@ -94,28 +128,13 @@ export function safeRevealElements(
     })
   })
 
-  const rafId = window.requestAnimationFrame(() => {
-    ScrollTrigger.refresh()
-  })
-
-  // Passive scroll safety net for programmatic hash/scrollIntoView jumps
-  const checkVisibleOnScroll = () => {
-    if (pending.size === 0) return
-    const threshold = revealThreshold()
-    const ready: HTMLElement[] = []
-    pending.forEach((el) => {
-      if (el.getBoundingClientRect().top <= threshold) {
-        ready.push(el)
-      }
-    })
-    revealBatch(ready)
-  }
+  scheduleRefresh()
 
   window.addEventListener('scroll', checkVisibleOnScroll, { passive: true })
+  scrollListenerAttached = true
 
   return () => {
-    window.cancelAnimationFrame(rafId)
-    window.removeEventListener('scroll', checkVisibleOnScroll)
+    detachScrollListener()
     batchTriggers.forEach((st) => st.kill())
     ctx.revert()
     gsap.killTweensOf(list)

@@ -189,132 +189,132 @@ export interface CaseStudyItem {
 export const PORTFOLIO_CASE_STUDIES: CaseStudyItem[] = [
   {
     id: 1,
-    slug: 'kumar-electronics',
-    isConceptStudy: true,
-    title: 'Kumar Electronics',
-    category: 'Brand Identity',
-    serviceId: 'brand-identity',
-    tags: ['Identity System', 'Storefront Story', 'Print & Social'],
+    slug: 'tanishq',
+    isConceptStudy: false,
+    title: 'Tanishq',
+    category: 'Content & Offer Films',
+    serviceId: 'content-creation',
+    tags: ['Kalyani Bangles', '8 Commercial Films', 'English & Hindi'],
     summary:
-      'Concept brand refresh for a 30-year family electronics retailer in Bhagalpur — uniting multi-generational trust with modern retail clarity.',
-    focusOutcome: 'Heritage Rebrand Blueprint',
+      'Eight vertical films spanning Kalyani gold bangles, close-up jhumka shots, wedding offers, and a flagship showroom film in English and Hindi.',
+    focusOutcome: '8-Film Jewellery Library',
     themeClass: 'card-heritage-maroon',
     accentColor: '#7A1E1E',
     storyArc: {
       problem:
-        'A trusted three-decade local appliance showroom looked outdated next to national e-commerce chains, struggling to earn attention from younger first-time homebuyers.',
+        'Gold buyers hear the same loud festive discounts from every jeweller. Once every ad shouts a percentage, families stop trusting the shop behind it.',
       story:
-        'Families in Bhagalpur did not buy from Kumar Electronics just for discounts — they came because the owner personally explained every warranty and service promise.',
+        'A piece of gold rarely gets bought alone. Someone opens a Kalyani bangle box at a family table, turns a jhumka toward the light, or asks a simple question about purity and making charges before the wedding date.',
       strategy:
-        'Reposition the shop from "commodity appliance store" to "Bhagalpur\'s Trusted Home Advisor" using a heritage crest, warm vernacular copy, and an AI-assisted festival catalog pipeline.',
+        'Split the eight films into two clear jobs: short 18-to-32-second detail reels that let the gold sit still on camera, and direct presenter-led offer cuts — including a dedicated Hindi cut — so local families hear the terms plainly.',
       execution:
-        'Crafted a clean serif-and-monogram identity system, in-store signage templates, Hindi/English product comparison cards, and founder-led explainer reel scripts.',
+        'Shot macro frames on the Kalyani bangles and heritage jhumkas, kept the purity film calm and factual, and saved the 150-second flagship cut and 48-second entrance reveal for buyers who wanted to see the floor before walking in.',
       result:
-        'A cohesive concept blueprint showing how legacy brick-and-mortar trust translates into daily digital discoverability without losing family warmth.',
+        'A balanced library where offer ads bring calls during peak wedding dates and detail films keep the showroom looking worth the visit year-round.',
     },
   },
   {
     id: 2,
-    slug: 'priyas-boutique',
-    isConceptStudy: true,
-    title: "Priya's Boutique",
-    category: 'Social Media',
-    serviceId: 'social-media',
-    tags: ['Instagram', 'Reels Craft', 'AI Content Workflow'],
+    slug: 'helios',
+    isConceptStudy: false,
+    title: 'Helios',
+    category: 'Product & Showroom Films',
+    serviceId: 'content-creation',
+    tags: ['Emerald Dial', 'Watch Restoration', '6 Commercial Films'],
     summary:
-      'Concept 90-day social storytelling engine for a regional women\'s ethnic & bridal boutique — turning craftsmanship into consistent showroom visits.',
-    focusOutcome: '90-Day Editorial Reels System',
+      'Six watch films covering an emerald dial unboxing, a watch restoration before-and-after, a collector case showcase, a guided walkthrough, and a festive showroom offer.',
+    focusOutcome: '6-Film Timepiece Series',
     themeClass: 'card-heritage-amber',
     accentColor: '#B87D1E',
     storyArc: {
       problem:
-        'Sporadic catalog photos on Instagram failed to justify bespoke tailoring prices or bring bridal shoppers into the boutique.',
+        'Most people scroll right past flat wrist-shot ads because a phone screen cannot show how a watch actually feels, clicks, or ages after years of wear.',
       story:
-        'Every hand-finished Bhagalpuri silk saree and bridal lehenga carries hours of artisan detail and personal styling care that static price tags hide.',
+        'Watch buyers notice small proof. A scratched strap coming back clean on a repair bench. An emerald dial catching warm light as the lid lifts. A calm salesperson walking someone through a counter instead of rushing them.',
       strategy:
-        'Build a structured 3-pillar content calendar (Artisan Detail, Bride Stories, Styling Guides) supported by AI-assisted caption structuring and WhatsApp appointment routing.',
+        'Show the care behind the counter before pushing a discount. Pair short 20-to-36-second tactile clips (unboxing, restoration, collector case) with human walkthroughs and one clear festive 40%-off showroom cut.',
       execution:
-        'Designed warm parchment carousel templates, 60-second behind-the-loom reel storyboards, and localized festive lookbooks timed to Bihar wedding seasons.',
+        'Built the restoration reel around a simple before-and-after reveal, kept the 103-second boutique walkthrough conversational, and filmed a 27-second client experience story that lets a real visit carry the persuasion.',
       result:
-        'Demonstrates how consistent story-first reels and direct WhatsApp booking prompts turn passive scrollers into qualified showroom consultations.',
+        'Viewers get to see the boutique, the service bench, and the watches up close — turning casual watch scrollers into informed showroom walk-ins.',
     },
   },
   {
     id: 3,
-    slug: 'singh-construction',
-    isConceptStudy: true,
-    title: 'Singh Construction',
-    category: 'Digital Advertising',
-    serviceId: 'digital-advertising',
-    tags: ['Meta & Google Ads', 'Landing Page', 'Lead Routing'],
+    slug: 'taneira',
+    isConceptStudy: false,
+    title: 'Taneira',
+    category: 'Handloom & Bridal Films',
+    serviceId: 'content-creation',
+    tags: ['Bridal Sarees', 'Stylist Walkthrough', '3 Commercial Films'],
     summary:
-      'Concept full-funnel lead generation architecture for a regional residential & commercial builder focused on transparency and site-visit bookings.',
-    focusOutcome: 'High-Trust Lead Funnel',
+      'Three saree films built around bridal drapery, a 146-second handloom stylist walkthrough, and festive in-store shopping moments.',
+    focusOutcome: '3-Film Saree Editorial',
     themeClass: 'card-heritage-forest',
     accentColor: '#1F3D2E',
     storyArc: {
       problem:
-        'Property buyers hesitate to submit inquiries on generic real-estate ads because of unclear pricing, hidden timelines, and cold follow-ups.',
+        'Quick catalog photos flatten handloom silk. A buyer planning a wedding or festival cannot tell how a border falls, catches evening light, or wears over a long day from a static square post.',
       story:
-        'Homeowners in Bihar invest life savings into land and construction; they choose builders who show real site engineering, material quality, and clear milestones.',
+        'Buying a bridal or festive saree is usually a slow afternoon with family, hands touching fabric, comparing borders, and listening to a stylist explain which weave suits the occasion.',
       strategy:
-        'Pair geo-targeted Search & Meta campaigns with a dedicated story-driven project dossier page and instant automated WhatsApp acknowledgment.',
+        'Give the silk time to move. Pair two brisk 21-to-24-second visual hooks for festive and bridal discovery with a longer stylist-led walkthrough that answers real draping questions on camera.',
       execution:
-        'Structured bilingual ad creatives highlighting structural transparency, a clean mobile-first inquiry page, and CRM-ready lead qualification prompts.',
+        'Captured close movement across the bridal showcase, filmed genuine festive shopping energy on the floor, and let the 146-second stylist film run long enough for shoppers to actually study the weaves before visiting.',
       result:
-        'Establishes a repeatable inquiry architecture designed to filter out low-intent clicks and prioritize serious family site-visit bookings.',
+        'Shoppers arrive already familiar with the collection and comfortable asking the stylist about specific weaves instead of browsing blindly.',
     },
   },
   {
     id: 4,
-    slug: 'bhagalpur-sweets',
-    isConceptStudy: true,
-    title: 'Bhagalpur Sweets',
-    category: 'Content Creation',
-    serviceId: 'content-creation',
-    tags: ['Food Photography', 'Festival Reels', 'Packaging Story'],
+    slug: 'mia-by-tanishq',
+    isConceptStudy: false,
+    title: 'Mia by Tanishq',
+    category: 'Everyday Jewellery Films',
+    serviceId: 'social-media',
+    tags: ['Patron Story', 'Unboxing Vlog', '2 Commercial Films'],
     summary:
-      'Concept visual storytelling and festive gifting campaign for a heritage mithai house — celebrating pure ingredients and Bhagalpur nostalgia.',
-    focusOutcome: 'Festive Gifting Narrative',
+      'An 18-second patron story paired with a 62-second everyday fine jewellery unboxing vlog.',
+    focusOutcome: '2-Film Patron Funnel',
     themeClass: 'card-heritage-charcoal',
     accentColor: '#282B2B',
     storyArc: {
       problem:
-        'Corporate and family festive gifting orders were drifting toward mass-produced packaged brands during Diwali, Chhath, and wedding seasons.',
+        'Heavy bridal ads can make younger women feel fine jewellery is only for weddings or rare family occasions — something locked in a drawer most of the year.',
       story:
-        'The aroma of slow-roasted besan, pure ghee, and decades-old family recipes carries emotional memories no factory box can replicate.',
+        'Everyday jewellery lives differently. People wear it to work, on dinners with friends, or as a small personal gift they pick out on a normal weekday.',
       strategy:
-        'Anchor the campaign around "Ghar Jaisi Mithas" — tactile macro photography, kitchen craft reels, and pre-order WhatsApp gifting catalogs.',
+        'Keep the camera close and relaxed — one quick patron story to show how real shoppers react in the store, and one unhurried unboxing vlog that feels like a friend showing you a new ring or chain.',
       execution:
-        'Art-directed warm editorial packaging concepts, short-form sensory kitchen stories, and streamlined festive bulk-order messaging.',
+        'Paired a crisp 18-second showroom ad cut for quick attention with a 62-second presenter-led vlog focused on daily wearability and box-to-skin details.',
       result:
-        'Illustrates how heritage food brands can command premium festive gifting demand by spotlighting craft and provenance.',
+        'A natural two-step flow: fast social discovery through the patron clip, followed by warmer consideration through the everyday vlog.',
     },
   },
   {
     id: 5,
-    slug: 'bihar-travel-co',
-    isConceptStudy: true,
-    title: 'Bihar Travel Co.',
-    category: 'Website Design',
-    serviceId: 'website-design',
-    tags: ['Web Architecture', 'Local SEO', 'AI Trip Desk'],
+    slug: 'titan-eye-plus',
+    isConceptStudy: false,
+    title: 'Titan Eye+',
+    category: 'Advisory & Campaign Films',
+    serviceId: 'digital-advertising',
+    tags: ['4K Campaign', 'Optometrist Guide', '3 Commercial Films'],
     summary:
-      'Concept editorial web experience for regional heritage & cultural tourism across Vikramshila, Bodh Gaya, Rajgir, and Bhagalpur.',
-    focusOutcome: 'Editorial Booking Experience',
+      'Three eyewear films spanning a 4K complimentary eye check and BOGO campaign, a 90-second optometrist explainer, and a quick sunglasses unboxing.',
+    focusOutcome: '3-Film Eye-Care Library',
     themeClass: 'card-heritage-deep-maroon',
     accentColor: '#5C1616',
     storyArc: {
       problem:
-        'Travelers searching for Bihar circuits encountered cluttered directories or outdated booking forms that undersold the region\'s living history.',
+        'Eye check ads often look cold and medical, while BOGO frame promos alone attract bargain hunters who forget the store as soon as the sale ends.',
       story:
-        'Bihar is home to millennia of scholarship, riverine silk traditions, and sacred heritage — it deserves a digital front door worthy of its story.',
+        'People put off eye checks until headaches start or frames bend. Hearing a real optometrist explain lens care calmly feels far more useful than reading a discount poster.',
       strategy:
-        'Design a fast, mobile-first editorial itinerary site paired with local SEO landing pages and an AI-assisted itinerary inquiry triage flow.',
+        'Lead with care and practical advice, then give people an easy reason to walk in this week.',
       execution:
-        'Mapped out curated circuit storytelling pages, transparent package breakdowns, and frictionless mobile inquiry cards.',
+        'Produced a crisp 4K 61-second campaign uniting the complimentary eye test with the BOGO offer, backed it with a 90-second specialist explainer for viewers who wanted honest eye-care guidance, and added an 18-second sunglasses unboxing for lighter seasonal reach.',
       result:
-        'Showcases how narrative web design and clear regional SEO turn curiosity about Bihar into confident travel bookings.',
+        'Practical advice earns attention before the offer even lands, making the free eye check feel like genuine help rather than a sales hook.',
     },
   },
 ]

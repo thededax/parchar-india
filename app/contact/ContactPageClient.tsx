@@ -20,16 +20,14 @@ import {
 } from 'lucide-react'
 
 const SERVICE_OPTIONS = [
-  { value: 'starter', label: 'Starter Plan (₹9,999/month)' },
-  { value: 'growth', label: 'Growth Plan (₹24,999/month)' },
-  { value: 'premium', label: 'Premium Plan (₹59,999/month)' },
+  { value: 'brand-story-partnership', label: 'Brand Story Partnership' },
   { value: 'social-media', label: 'Social Media Management' },
   { value: 'content-creation', label: 'Content Creation & Reels' },
   { value: 'brand-identity', label: 'Brand Identity & Design' },
   { value: 'digital-advertising', label: 'Digital Advertising (Meta & Google)' },
   { value: 'website-design', label: 'Website Design & Development' },
   { value: 'marketing-strategy', label: 'Marketing Strategy & AI Growth Systems' },
-  { value: 'custom', label: 'Custom Package / Free 30-Min Call' },
+  { value: 'custom', label: 'Custom Scope / Free 30-Min Call' },
 ]
 
 export default function ContactPageClient() {

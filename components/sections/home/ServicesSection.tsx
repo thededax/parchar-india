@@ -142,7 +142,7 @@ export default function ServicesSection() {
             href="/services"
             className="inline-block bg-vintage-maroon text-vintage-cream font-lato font-black uppercase tracking-widest px-10 py-4 brutalist-border brutalist-shadow active-press hover:bg-vintage-amber hover:text-vintage-maroon transition-colors"
           >
-            View All Services & Pricing
+            Explore All Services
           </Link>
         </div>
       </div>

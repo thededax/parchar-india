@@ -63,7 +63,7 @@ export default function PortfolioPageClient() {
             <span className="text-vintage-amber-d">Crafted</span>
           </h1>
           <p className="font-cormorant italic text-vintage-charcoal/85 text-xl md:text-2xl max-w-3xl mx-auto">
-            Explore 22 commercial reels produced for national retail &amp; jewellery brands alongside five 5-act Brand Story Blueprints built for Bihar&apos;s growth sectors.
+            Explore 22 commercial reels produced for Tanishq, Helios, Taneira, Mia by Tanishq, and Titan Eye+ — alongside five 5-act Brand Story Blueprints breaking down the films.
           </p>
 
           <div className="flex flex-wrap justify-center gap-3 mt-7">
@@ -118,7 +118,7 @@ export default function PortfolioPageClient() {
         </div>
       </div>
 
-      {/* Separated Section: Brand Story Blueprints (5 Bihar Concept Studies) */}
+      {/* Separated Section: Brand Story Blueprints (5 Real Commercial Brand Stories) */}
       <section
         id="blueprints"
         className="bg-vintage-cream-l py-14 sm:py-16 px-5 md:px-8 border-b-4 border-vintage-maroon scroll-mt-24"
@@ -126,7 +126,7 @@ export default function PortfolioPageClient() {
       >
         <div className="max-w-4xl mx-auto text-center">
           <SectionLabel className="mb-4 max-w-md mx-auto">
-            Concept Studies · 5-Act Framework
+            Brand Stories · 5-Act Framework
           </SectionLabel>
           <h2
             className="font-cinzel font-black text-vintage-maroon uppercase leading-tight mb-3"
@@ -135,7 +135,7 @@ export default function PortfolioPageClient() {
             Brand Story Blueprints
           </h2>
           <p className="font-cormorant italic text-vintage-charcoal/85 text-lg md:text-xl max-w-2xl mx-auto">
-            Distinct from our live commercial reels above, these five Bihar Concept Studies illustrate our 5-act story arc — Problem, Story, Strategy, Execution, and Result.
+            Five stories drawn directly from our 22 commercial films above — breaking down how each brand&apos;s shoots were planned around Problem, Story, Strategy, Execution, and Result.
           </p>
         </div>
       </section>
@@ -169,11 +169,9 @@ export default function PortfolioPageClient() {
                   <span className="font-lato font-black text-[10px] md:text-xs uppercase tracking-[0.26em] bg-vintage-amber text-vintage-charcoal px-3 py-1">
                     {item.category}
                   </span>
-                  {item.isConceptStudy && (
-                    <span className="font-lato font-black text-[10px] md:text-xs uppercase tracking-[0.22em] border-2 border-vintage-cream/60 text-vintage-cream bg-vintage-charcoal/60 px-3 py-1">
-                      Brand Story Blueprint
-                    </span>
-                  )}
+                  <span className="font-lato font-black text-[10px] md:text-xs uppercase tracking-[0.22em] border-2 border-vintage-cream/60 text-vintage-cream bg-vintage-charcoal/60 px-3 py-1">
+                    Brand Story Blueprint
+                  </span>
                 </div>
 
                 <h3

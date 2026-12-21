@@ -2,7 +2,7 @@
 import { useRef, useEffect } from 'react'
 import { gsap } from '@/lib/gsap'
 
-export function useMagneticHover(strength = 0.4) {
+export function useMagneticHover(strength = 0.35) {
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -15,32 +15,35 @@ export function useMagneticHover(strength = 0.4) {
       return
     }
 
-    const ctx = gsap.context(() => {
-      const onMove = (e: MouseEvent) => {
-        const rect = el.getBoundingClientRect()
-        const cx = rect.left + rect.width / 2
-        const cy = rect.top + rect.height / 2
-        gsap.to(el, {
-          x: (e.clientX - cx) * strength,
-          y: (e.clientY - cy) * strength,
-          duration: 0.4,
-          ease: 'power2.out',
-        })
-      }
-      const onLeave = () => {
-        gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' })
-      }
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power2.out' })
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power2.out' })
 
-      el.addEventListener('mousemove', onMove)
-      el.addEventListener('mouseleave', onLeave)
+    const onMove = (e: MouseEvent) => {
+      const rect = el.getBoundingClientRect()
+      const cx = rect.left + rect.width / 2
+      const cy = rect.top + rect.height / 2
+      xTo((e.clientX - cx) * strength)
+      yTo((e.clientY - cy) * strength)
+    }
 
-      return () => {
-        el.removeEventListener('mousemove', onMove)
-        el.removeEventListener('mouseleave', onLeave)
-      }
-    })
+    const onLeave = () => {
+      gsap.to(el, {
+        x: 0,
+        y: 0,
+        duration: 0.55,
+        ease: 'elastic.out(1, 0.5)',
+        overwrite: 'auto',
+      })
+    }
 
-    return () => ctx.revert()
+    el.addEventListener('mousemove', onMove)
+    el.addEventListener('mouseleave', onLeave)
+
+    return () => {
+      el.removeEventListener('mousemove', onMove)
+      el.removeEventListener('mouseleave', onLeave)
+      gsap.killTweensOf(el)
+    }
   }, [strength])
 
   return ref

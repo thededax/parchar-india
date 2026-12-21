@@ -6,7 +6,7 @@ import OrnamentalDivider from '@/components/ui/OrnamentalDivider'
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description:
-    'Terms of Service governing website use, concept studies, marketing retainers, intellectual property, and jurisdiction for Parchar India.',
+    'Terms of Service governing website use, portfolio work, marketing retainers, intellectual property, and jurisdiction for Parchar India.',
   alternates: { canonical: `${BRAND_CONFIG.website}/terms` },
 }
 
@@ -33,10 +33,10 @@ export default function TermsPage() {
         <div className="space-y-8 font-lato text-vintage-charcoal/85 text-base leading-relaxed">
           <section>
             <h2 className="font-cinzel font-black text-vintage-maroon text-xl uppercase mb-2">
-              1. Scope of Website & Concept Studies
+              1. Scope of Website & Portfolio Stories
             </h2>
             <p>
-              This website introduces the story-first branding, digital marketing, web design, and AI-powered growth system services offered by <strong>{LEGAL_CONFIG.legalEntityName}</strong>. Portfolio entries marked as <strong>Concept Study</strong> are illustrative strategic blueprints created to demonstrate methodology and do not represent guaranteed financial outcomes.
+              This website introduces the story-first branding, digital marketing, web design, and AI-powered growth system services offered by <strong>{LEGAL_CONFIG.legalEntityName}</strong>. Portfolio breakdowns describe our creative and filming approach for the featured commercial work and do not represent guaranteed financial outcomes.
             </p>
           </section>
 

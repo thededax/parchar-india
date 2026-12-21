@@ -135,7 +135,6 @@ const organizationJsonLd = {
       url: BRAND_CONFIG.website,
       telephone: BRAND_CONFIG.phone,
       email: BRAND_CONFIG.email,
-      priceRange: '₹₹',
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Bhagalpur',

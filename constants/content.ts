@@ -132,95 +132,53 @@ export const PROCESS_STEPS = [
   { number: '05', title: 'Growth',     description: 'Launch, review honest metrics together, and refine continuously for compounding trust.' },
 ]
 
-export const PRICING_PLANS = [
-  {
-    id: 'starter',
-    name: 'Starter',
-    subtitle: 'For new & local businesses building consistency',
-    price: '₹9,999',
-    period: 'per month',
-    features: [
-      '2 Social Media Platforms',
-      '15 Story-Led Posts per Month',
-      'Core Graphic Design & Copy',
-      'AI-Assisted Publishing Calendar',
-      'Monthly Analytics Review',
-    ],
-    cta: 'Start With Starter',
-    popular: false,
-  },
-  {
-    id: 'growth',
-    name: 'Growth',
-    subtitle: 'For businesses ready to scale reach & inquiries',
-    price: '₹24,999',
-    period: 'per month',
-    features: [
-      '4 Social Media Platforms',
-      '30 Posts + 8 Reels per Month',
-      'Story-First Content & Scriptwriting',
-      'Ad Campaign Management (up to ₹10K ad spend)',
-      'Weekly Analytics & Strategy Call',
-      'WhatsApp Lead Routing & Priority Support',
-    ],
-    cta: 'Choose Growth Plan',
-    popular: true,
-  },
-  {
-    id: 'premium',
-    name: 'Premium',
-    subtitle: 'Full-service storytelling & growth partnership',
-    price: '₹59,999',
-    period: 'per month',
-    features: [
-      'All Platforms + YouTube',
-      'High-Volume Posts & Reels Pipeline',
-      'On-Site Shoot Support (1 day/month)',
-      'Ad Campaign Management (up to ₹30K ad spend)',
-      'Website Care & Landing Page Updates',
-      'Dedicated Account Lead & AI Growth Workflows',
-    ],
-    cta: 'Partner With Premium',
-    popular: false,
-  },
+export const TICKER_STORIES_TOP = [
+  'Grandfather’s ink faded. His promise never did.',
+  'First lamp lit before the lane wakes.',
+  'Names in a red ledger outlive algorithms.',
+  'A wooden counter worn smooth by trust.',
+  'He sold cloth. She bought a blessing.',
+  'Chai poured first. Business talked later.',
+  'A hand-painted signboard outlasts ten trends.',
+  'Before feeds, a voice carried the truth.',
 ]
 
-export const TICKER_ITEMS = [
-  'We Craft Stories',
-  'Brand Identity Design',
-  'Social Media Management',
-  'AI-Powered Growth Systems',
-  'Content & Reels Craft',
-  'Digital Advertising',
-  'Website Design',
-  'Marketing Strategy',
-  'Bhagalpur · Bihar · India',
-  'Story-First Branding',
+export const TICKER_STORIES_BOTTOM = [
+  'Nobody remembers a pitch. Everyone remembers a feeling.',
+  'Every signboard hides a father’s courage.',
+  'Not louder noise — a truer voice.',
+  'Quiet work. Stories people carry home.',
+  'A town remembers who kept their word.',
+  'Ink dries. Trust stays warm.',
+  'Strangers forget ads. Neighbours retell stories.',
+  'Ordinary hands. Unforgettable craft.',
 ]
+
+export const TICKER_ITEMS = TICKER_STORIES_TOP
 
 export const SERVICES_FAQ_DATA = [
   {
-    q: 'Minimum kitne months ka contract hai?',
-    a: 'Hamara minimum retainer 3 months ka hota hai. Story aur brand trust banne mein time lagta hai — 3 months mein hum aapki positioning set karte hain, content aur AI workflows chalu karte hain, aur real inquiries track karte hain.',
+    q: 'What is the shortest time we can work together?',
+    a: 'We ask for three months at the start. Good work takes a few rounds of listening, shooting, and learning what actually moves buyers — ninety days gives us room to build steady rhythm and track real inquiries instead of chasing one-week spikes.',
   },
   {
-    q: 'Kya aap outside Bihar bhi kaam karte hain?',
-    a: 'Haan, bilkul! Bhagalpur hamara base hai, aur hamari team remotely poore India ke brands ke saath kaam karti hai — chahe aap Patna, Delhi, Mumbai, ya kisi bhi tier-2/3 city se ho.',
+    q: 'Do you take on clients outside Bihar?',
+    a: 'Yes. Our desk is in Bhagalpur, and we work with businesses across India remotely — from Patna and Ranchi to Delhi, Mumbai, and smaller cities that rarely get thoughtful creative work.',
   },
   {
-    q: 'Results kitne time mein dikhne lagte hain?',
-    a: 'Organic social media aur storytelling mein steady traction typically 2–3 months mein dikhta hai. Paid campaigns (Google/Meta Ads) 1–2 weeks mein inquiry data dene lagte hain, aur Brand Identity projects 4–6 weeks mein ready hote hain.',
+    q: 'How long before we see a difference?',
+    a: 'Organic reels and story content usually build steady recall over two to three months. Paid campaigns start showing inquiry patterns within one to two weeks. Full brand identity work takes four to six weeks from first call to final files.',
   },
   {
-    q: 'Portfolio mein Concept Studies kyun likha hai?',
-    a: 'Transparency hamare liye sabse zaroori hai. Abhi portfolio mein 5 representative Concept Studies hain jo dikhati hain ki hum local Bihar businesses ke liye 5-act story framework aur AI workflows kaise design karte hain. Verified client case studies jaise-jaise partnerships complete hoti hain, yahan add ki jaati hain.',
+    q: 'Are the films and brand stories on your portfolio real work?',
+    a: 'Yes. Every commercial reel in our portfolio is real video work produced for brands like Tanishq, Helios, Taneira, Mia by Tanishq, and Titan Eye+. The five Brand Story Blueprints right below them break down how each brand’s films were framed and turned into stories people actually stop to watch.',
   },
   {
-    q: 'AI-Powered Growth Systems ka matlab kya hai?',
-    a: 'Hum AI ko kisi flashy gimmick ki tarah nahi, balki practical backend helper ki tarah use karte hain — jaise content calendars speed up karna, regional hooks test karna, aur WhatsApp/form inquiries ko fast route karna — taaki aapki story 100% human rahe aur kaam tez chale.',
+    q: 'What do you actually use AI for?',
+    a: 'Quiet background help, never fake voice or gimmicks. We use simple tools to organize shoot calendars, test local hooks faster, and route WhatsApp inquiries without letting leads go cold — so the final story always sounds like a real person talking.',
   },
   {
-    q: 'Custom package aur payment structure kya hai?',
-    a: 'Aap apne goals ke hisaab se custom scope le sakte hain — free 30-minute discovery call ke baad hum clear proposal dete hain. Monthly plans advance billing par chalte hain, aur one-time projects 50% advance / 50% delivery par hote hain (UPI aur bank transfer accepted).',
+    q: 'How do custom proposals and payments work?',
+    a: 'We skip fixed price cards and start with a free 30-minute call to understand your shop, audience, and goals. After that you get a clear written scope. Monthly retainers are billed in advance, and one-time projects run 50% upfront and 50% on delivery via UPI or bank transfer.',
   },
 ]

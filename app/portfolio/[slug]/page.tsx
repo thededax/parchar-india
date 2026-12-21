@@ -19,7 +19,7 @@ export function generateMetadata({ params }: Props): Metadata {
     return { title: 'Case Study Not Found' }
   }
   return {
-    title: `${study.title} — Concept Study`,
+    title: `${study.title} — Brand Story Blueprint`,
     description: study.summary,
     alternates: { canonical: `${BRAND.website}/portfolio/${study.slug}` },
   }
@@ -65,11 +65,9 @@ export default function PortfolioCaseStudyPage({ params }: Props) {
             <span className="bg-vintage-maroon text-vintage-cream font-lato font-black text-[10px] uppercase tracking-[0.25em] px-3 py-1">
               {study.category}
             </span>
-            {study.isConceptStudy && (
-              <span className="border-2 border-vintage-amber-d text-vintage-amber-d bg-vintage-cream-l font-lato font-black text-[10px] uppercase tracking-[0.22em] px-3 py-1">
-                Concept Study
-              </span>
-            )}
+            <span className="border-2 border-vintage-amber-d text-vintage-amber-d bg-vintage-cream-l font-lato font-black text-[10px] uppercase tracking-[0.22em] px-3 py-1">
+              Brand Story Blueprint
+            </span>
             <span className="font-lato font-bold text-[10px] uppercase tracking-[0.2em] text-vintage-forest">
               ◆ {study.focusOutcome}
             </span>
@@ -99,23 +97,21 @@ export default function PortfolioCaseStudyPage({ params }: Props) {
         </div>
       </section>
 
-      {/* Transparent Concept Study Notice */}
-      {study.isConceptStudy && (
-        <section className="bg-vintage-cream-d border-b-4 border-vintage-maroon py-4 px-5 md:px-8">
-          <div className="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-lato text-vintage-charcoal/85">
-            <span>
-              <strong className="uppercase tracking-wider text-vintage-maroon">Transparency Note:</strong>{' '}
-              This is a representative Concept Study built on Parchar India&apos;s 5-act Brand DNA framework — not an inflated agency claim.
-            </span>
-            <Link
-              href={`/contact?service=${study.serviceId}`}
-              className="font-black uppercase tracking-wider text-vintage-maroon underline underline-offset-4 whitespace-nowrap"
-            >
-              Build Yours →
-            </Link>
-          </div>
-        </section>
-      )}
+      {/* Watch This Brand's Films Bar */}
+      <section className="bg-vintage-cream-d border-b-4 border-vintage-maroon py-4 px-5 md:px-8">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-lato text-vintage-charcoal/85">
+          <span>
+            <strong className="uppercase tracking-wider text-vintage-maroon">From the Film Library:</strong>{' '}
+            This breakdown is built from the real {study.title} vertical films featured in our portfolio.
+          </span>
+          <Link
+            href={`/portfolio?brand=${study.slug}`}
+            className="font-black uppercase tracking-wider text-vintage-maroon underline underline-offset-4 whitespace-nowrap"
+          >
+            Watch {study.title} Reels →
+          </Link>
+        </div>
+      </section>
 
       {/* 5-Act Story Arc */}
       <section className="py-20 px-5 md:px-8 bg-vintage-cream" aria-label="Five-act story arc">

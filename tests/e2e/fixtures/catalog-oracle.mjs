@@ -273,11 +273,11 @@ export const EXPECTED_BRAND_COUNTS = {
 };
 
 export const CONCEPT_STUDIES = [
-  { title: 'Kumar Electronics', slug: 'kumar-electronics', category: 'Brand Identity' },
-  { title: "Priya's Boutique", slug: 'priyas-boutique', category: 'Social Media' },
-  { title: 'Singh Construction', slug: 'singh-construction', category: 'Digital Advertising' },
-  { title: 'Bhagalpur Sweets', slug: 'bhagalpur-sweets', category: 'Content Creation' },
-  { title: 'Bihar Travel Co.', slug: 'bihar-travel-co', category: 'Website Design' },
+  { title: 'Tanishq', slug: 'tanishq', category: 'Content & Offer Films' },
+  { title: 'Helios', slug: 'helios', category: 'Product & Showroom Films' },
+  { title: 'Taneira', slug: 'taneira', category: 'Handloom & Bridal Films' },
+  { title: 'Mia by Tanishq', slug: 'mia-by-tanishq', category: 'Everyday Jewellery Films' },
+  { title: 'Titan Eye+', slug: 'titan-eye-plus', category: 'Advisory & Campaign Films' },
 ];
 
 export const STREAM_PROBES = {

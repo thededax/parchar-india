@@ -15,7 +15,6 @@ export default function WhyUsSection() {
     const cards = Array.from(section.querySelectorAll<HTMLElement>('.why-card'))
     if (cards.length === 0) return
 
-    let cleanupMobileReveal = () => {}
     const mm = gsap.matchMedia()
 
     mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
@@ -37,12 +36,11 @@ export default function WhyUsSection() {
     })
 
     mm.add('(max-width: 767px)', () => {
-      cleanupMobileReveal = safeRevealElements(cards, { y: 24, duration: 0.55, stagger: 0.08 })
-      return () => cleanupMobileReveal()
+      const cleanup = safeRevealElements(cards, { y: 20, duration: 0.42, stagger: 0.05 })
+      return () => cleanup()
     })
 
     return () => {
-      cleanupMobileReveal()
       mm.revert()
     }
   }, [])
