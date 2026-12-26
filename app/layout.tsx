@@ -58,21 +58,11 @@ const devanagari = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND_CONFIG.website),
   title: {
-    default: 'Parchar India — We Craft Stories | Story-First Branding & AI Growth',
+    default: 'Parchar India — Branding & AI Growth Studio in Bhagalpur',
     template: '%s | Parchar India',
   },
   description:
-    'Parchar India is a story-first branding, marketing, and AI-powered growth studio in Bhagalpur, Bihar. We turn the real story behind Indian businesses into lasting growth.',
-  keywords: [
-    'Parchar India',
-    'We Craft Stories',
-    'marketing agency Bhagalpur',
-    'branding agency Bihar',
-    'story-first marketing India',
-    'AI growth systems Bihar',
-    'social media agency Bhagalpur',
-    'content creation Bihar',
-  ],
+    'Story-first branding, commercial reels, web design & AI marketing systems from Bhagalpur, Bihar. Turn your business story into real customer growth.',
   authors: [{ name: BRAND_CONFIG.name }],
   icons: {
     icon: [
@@ -84,9 +74,9 @@ export const metadata: Metadata = {
     apple: '/brand-mark.png?v=3',
   },
   openGraph: {
-    title: 'Parchar India — We Craft Stories',
+    title: 'Parchar India — Branding & AI Growth Studio in Bhagalpur',
     description:
-      'Story-first branding, digital marketing, and AI-powered growth systems from Bhagalpur, Bihar.',
+      'Story-first branding, commercial reels, web design & AI marketing systems from Bhagalpur, Bihar. Turn your business story into real customer growth.',
     type: 'website',
     locale: 'en_IN',
     url: BRAND_CONFIG.website,
@@ -102,9 +92,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Parchar India — We Craft Stories',
+    title: 'Parchar India — Branding & AI Growth Studio in Bhagalpur',
     description:
-      'Story-first branding, digital marketing, and AI-powered growth systems from Bhagalpur, Bihar.',
+      'Story-first branding, commercial reels, web design & AI marketing systems from Bhagalpur, Bihar. Turn your business story into real customer growth.',
     images: ['/og-image.png'],
   },
 }
@@ -116,9 +106,16 @@ const organizationJsonLd = {
       '@type': 'Organization',
       '@id': `${BRAND_CONFIG.website}/#organization`,
       name: BRAND_CONFIG.name,
+      alternateName: `${BRAND_CONFIG.name} — ${BRAND_CONFIG.tagline}`,
       url: BRAND_CONFIG.website,
-      logo: `${BRAND_CONFIG.website}/brand-mark.png`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${BRAND_CONFIG.website}/brand-mark.png`,
+        width: 512,
+        height: 512,
+      },
       slogan: BRAND_CONFIG.tagline,
+      foundingDate: BRAND_CONFIG.established,
       email: BRAND_CONFIG.email,
       telephone: BRAND_CONFIG.phone,
       sameAs: [
@@ -126,11 +123,19 @@ const organizationJsonLd = {
         BRAND_CONFIG.socials.facebook,
         BRAND_CONFIG.socials.linkedin,
       ],
+      areaServed: [
+        { '@type': 'City', name: 'Bhagalpur' },
+        { '@type': 'State', name: 'Bihar' },
+        { '@type': 'Country', name: 'India' },
+      ],
     },
     {
-      '@type': 'LocalBusiness',
+      '@type': ['LocalBusiness', 'ProfessionalService'],
       '@id': `${BRAND_CONFIG.website}/#localbusiness`,
       name: BRAND_CONFIG.name,
+      parentOrganization: { '@id': `${BRAND_CONFIG.website}/#organization` },
+      description:
+        'Story-first branding, digital marketing, commercial reels, and AI-powered growth studio based in Bhagalpur, Bihar, India.',
       image: `${BRAND_CONFIG.website}/og-image.png`,
       url: BRAND_CONFIG.website,
       telephone: BRAND_CONFIG.phone,

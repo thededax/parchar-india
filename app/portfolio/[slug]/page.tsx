@@ -18,10 +18,35 @@ export function generateMetadata({ params }: Props): Metadata {
   if (!study) {
     return { title: 'Case Study Not Found' }
   }
+  const pageTitle = `${study.title} — Brand Story Blueprint`
+  const fullTitle = `${pageTitle} | ${BRAND.name}`
+  const pageUrl = `${BRAND.website}/portfolio/${study.slug}`
   return {
-    title: `${study.title} — Brand Story Blueprint`,
+    title: pageTitle,
     description: study.summary,
-    alternates: { canonical: `${BRAND.website}/portfolio/${study.slug}` },
+    alternates: { canonical: pageUrl },
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      siteName: BRAND.name,
+      title: fullTitle,
+      description: study.summary,
+      url: pageUrl,
+      images: [
+        {
+          url: '/og-image.png',
+          width: 1200,
+          height: 630,
+          alt: 'Parchar India — We Craft Stories',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description: study.summary,
+      images: ['/og-image.png'],
+    },
   }
 }
 

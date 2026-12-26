@@ -3,11 +3,38 @@ import Link from 'next/link'
 import { BRAND_CONFIG, LEGAL_CONFIG } from '@/constants/siteContent'
 import OrnamentalDivider from '@/components/ui/OrnamentalDivider'
 
+const PRIVACY_TITLE = 'Privacy Policy (IT Act & DPDP Compliant)'
+const PRIVACY_FULL_TITLE = `${PRIVACY_TITLE} | ${BRAND_CONFIG.name}`
+const PRIVACY_DESCRIPTION =
+  'Privacy Policy for Parchar India detailing personal data collection, purpose limitation, consent, Grievance Officer contact, and rights under India IT Act 2000 & DPDP Act 2023.'
+const PRIVACY_URL = `${BRAND_CONFIG.website}/privacy-policy`
+
 export const metadata: Metadata = {
-  title: 'Privacy Policy (IT Act & DPDP Compliant)',
-  description:
-    'Privacy Policy for Parchar India detailing personal data collection, purpose limitation, consent, Grievance Officer contact, and rights under India IT Act 2000 & DPDP Act 2023.',
-  alternates: { canonical: `${BRAND_CONFIG.website}/privacy-policy` },
+  title: PRIVACY_TITLE,
+  description: PRIVACY_DESCRIPTION,
+  alternates: { canonical: PRIVACY_URL },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: BRAND_CONFIG.name,
+    title: PRIVACY_FULL_TITLE,
+    description: PRIVACY_DESCRIPTION,
+    url: PRIVACY_URL,
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Parchar India — We Craft Stories',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: PRIVACY_FULL_TITLE,
+    description: PRIVACY_DESCRIPTION,
+    images: ['/og-image.png'],
+  },
 }
 
 export default function PrivacyPolicyPage() {

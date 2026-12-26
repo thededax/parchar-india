@@ -3,11 +3,38 @@ import Link from 'next/link'
 import { BRAND_CONFIG, LEGAL_CONFIG } from '@/constants/siteContent'
 import OrnamentalDivider from '@/components/ui/OrnamentalDivider'
 
+const TERMS_TITLE = 'Terms of Service'
+const TERMS_FULL_TITLE = `${TERMS_TITLE} | ${BRAND_CONFIG.name}`
+const TERMS_DESCRIPTION =
+  'Terms of Service governing website use, portfolio work, marketing retainers, intellectual property, and jurisdiction for Parchar India.'
+const TERMS_URL = `${BRAND_CONFIG.website}/terms`
+
 export const metadata: Metadata = {
-  title: 'Terms of Service',
-  description:
-    'Terms of Service governing website use, portfolio work, marketing retainers, intellectual property, and jurisdiction for Parchar India.',
-  alternates: { canonical: `${BRAND_CONFIG.website}/terms` },
+  title: TERMS_TITLE,
+  description: TERMS_DESCRIPTION,
+  alternates: { canonical: TERMS_URL },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: BRAND_CONFIG.name,
+    title: TERMS_FULL_TITLE,
+    description: TERMS_DESCRIPTION,
+    url: TERMS_URL,
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Parchar India — We Craft Stories',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: TERMS_FULL_TITLE,
+    description: TERMS_DESCRIPTION,
+    images: ['/og-image.png'],
+  },
 }
 
 export default function TermsPage() {

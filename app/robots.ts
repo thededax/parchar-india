@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { BRAND_CONFIG } from '@/constants/siteContent'
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/'],
     },
-    sitemap: 'https://parchar-india.netlify.app/sitemap.xml',
+    sitemap: `${BRAND_CONFIG.website}/sitemap.xml`,
   }
 }

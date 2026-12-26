@@ -1,12 +1,39 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import PortfolioPageClient from './PortfolioPageClient'
+import { BRAND_CONFIG } from '@/constants/siteContent'
+
+const PORTFOLIO_TITLE = 'Portfolio — 22 Reels & Case Studies | Parchar India'
+const PORTFOLIO_DESCRIPTION =
+  'Explore 22 commercial reels for Tanishq, Helios, Taneira, Mia by Tanishq & Titan Eye+, plus five 5-act Brand Story Blueprints.'
+const PORTFOLIO_URL = `${BRAND_CONFIG.website}/portfolio`
 
 export const metadata: Metadata = {
-  title: 'Portfolio — Parchar India | Commercial Reels & Brand Story Blueprints',
-  description:
-    'Explore Parchar India\'s portfolio of 22 commercial reels for Tanishq, Helios, Taneira, Mia by Tanishq, and Titan Eye+, plus our 5-act Brand Story Blueprints.',
-  alternates: { canonical: 'https://parchar-india.netlify.app/portfolio' },
+  title: { absolute: PORTFOLIO_TITLE },
+  description: PORTFOLIO_DESCRIPTION,
+  alternates: { canonical: PORTFOLIO_URL },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: BRAND_CONFIG.name,
+    title: PORTFOLIO_TITLE,
+    description: PORTFOLIO_DESCRIPTION,
+    url: PORTFOLIO_URL,
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Parchar India — We Craft Stories',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: PORTFOLIO_TITLE,
+    description: PORTFOLIO_DESCRIPTION,
+    images: ['/og-image.png'],
+  },
 }
 
 export default function PortfolioPage() {

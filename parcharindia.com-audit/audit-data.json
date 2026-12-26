@@ -1,0 +1,473 @@
+{
+  "meta": {
+    "domain": "parcharindia.com",
+    "url": "https://parcharindia.com/",
+    "audit_date": "2026-12-24",
+    "pages_crawled": 0,
+    "html_pages": 12,
+    "sitemap_urls": 12,
+    "data_sources": [
+      "Local Next.js 14 source repository",
+      "Live TLS & headers check (transport_check.py)",
+      "Live sitemap_discovery.py",
+      "WebSearch grounding proxy"
+    ],
+    "unavailable": [
+      "Live HTML crawl (blocked by Hostinger CDN HTTP 403 /hcdn-cgi/jschallenge)",
+      "Playwright visual screenshots (browser_ready: false)",
+      "Google Search Console / CrUX / PageSpeed / GA4 (no credentials)",
+      "Bing Webmaster API / DataForSEO / Matomo / PostHog"
+    ]
+  },
+  "summary": {
+    "health_score": 55,
+    "business_type": "Local Service + Creative Agency (Story-First Branding, Reels & AI Growth)",
+    "top_findings": [
+      "Critical: BRAND_CONFIG.website in constants/siteContent.ts points to https://parchar-india.netlify.app, breaking canonicals, OG URLs, JSON-LD IDs, and sitemap URLs site-wide.",
+      "Critical: app/robots.ts declares https://parchar-india.netlify.app/sitemap.xml which returns HTTP 404 live.",
+      "Critical: Live parcharindia.com returns HTTP 403 Hostinger CDN JS challenge (/hcdn-cgi/jschallenge) to non-browser clients, risking AI crawler and link-preview blocks.",
+      "High: app/contact/ContactPageClient.tsx still submits to Netlify Forms (/__forms.html) even though live hosting is Hostinger CDN.",
+      "High: Brand collision with parchar.in (Mumbai) causes AI grounding to merge Bhagalpur and Mumbai."
+    ],
+    "quick_wins": [
+      "Update BRAND_CONFIG.website to https://parcharindia.com and remove hardcoded Netlify URLs in robots.ts, about, contact, and portfolio pages.",
+      "Allow verified crawlers and link preview bots past Hostinger CDN JS challenge and enforce HTTP->HTTPS + www->non-www 301 redirects.",
+      "Add Strict-Transport-Security (HSTS) in next.config.mjs and replace dynamic new Date() lastModified in app/sitemap.ts.",
+      "Verify and fix the Contact form backend on Hostinger.",
+      "Add public/llms.txt and update Organization/LocalBusiness JSON-LD with verified Bhagalpur details."
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 42,
+      "weight": 22,
+      "what_works": [
+        "Valid TLS 1.3 Let's Encrypt certificate covering both parcharindia.com and www.parcharindia.com (83 days remaining).",
+        "Next.js App Router with compress: true, poweredByHeader: false, and custom not-found.tsx.",
+        "Live https://parcharindia.com/sitemap.xml responds HTTP 200 valid urlset (common path fallback)."
+      ],
+      "findings": [
+        {
+          "title": "Stale Netlify domain used as site-wide BRAND_CONFIG.website",
+          "severity": "Critical",
+          "description": "constants/siteContent.ts line 21 sets website: 'https://parchar-india.netlify.app'. This propagates to metadataBase, og:url, JSON-LD @id/url/logo/image, sitemap.xml, and canonicals on /, /services, /portfolio/[slug], /privacy-policy, and /terms.",
+          "recommendation": "Change BRAND_CONFIG.website to 'https://parcharindia.com' and redeploy.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "View rendered <link rel=\"canonical\">, og:url, and /sitemap.xml — every URL must start with https://parcharindia.com."
+        },
+        {
+          "title": "Hardcoded broken Netlify sitemap in robots.ts (HTTP 404)",
+          "severity": "Critical",
+          "description": "app/robots.ts line 10 declares sitemap: 'https://parchar-india.netlify.app/sitemap.xml', which returned HTTP 404 in sitemap_discovery.py.",
+          "recommendation": "Reference `${BRAND_CONFIG.website}/sitemap.xml` in app/robots.ts.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Fetch /robots.txt and confirm Sitemap: https://parcharindia.com/sitemap.xml returns HTTP 200."
+        },
+        {
+          "title": "Live site returns HTTP 403 JS challenge (/hcdn-cgi/jschallenge)",
+          "severity": "Critical",
+          "description": "Automated requests to https://parcharindia.com/ and /robots.txt received HTTP 403 with Hostinger CDN browser-check JS challenge. While Google currently indexes the site (confirmed via search_web), non-JS crawlers, AI retrieval bots, and social link previewers can be blocked.",
+          "recommendation": "Review Hostinger CDN/WAF bot protection rules so legitimate search, AI, and social preview bots receive HTTP 200 HTML.",
+          "effort": "Medium",
+          "surface": "Hosting/DNS",
+          "verify_check": "Test curl -I https://parcharindia.com/ and /robots.txt from clean IPs and inspect GSC URL Inspection + Rich Results Test."
+        },
+        {
+          "title": "Contact form still targets Netlify Forms (/__forms.html)",
+          "severity": "High",
+          "description": "app/contact/ContactPageClient.tsx POSTs to /__forms.html with data-netlify='true', but live DNS/edge resolves to Hostinger CDN (88.222.243.68). Submissions may silently fail unless handled by an API route or form service.",
+          "recommendation": "Verify live submission and migrate to a Next.js API route (e.g. /api/contact with Resend/SMTP) or confirmed form backend.",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "Submit a live test lead and confirm receipt within 1 minute."
+        },
+        {
+          "title": "HTTP->HTTPS redirect and www consolidation unconfirmed at edge",
+          "severity": "High",
+          "description": "transport_check.py observed http://parcharindia.com/ did not redirect to https:// and www.parcharindia.com resolved separately from apex (partially affected by the CDN 403 challenge edge).",
+          "recommendation": "Configure 301 redirects at Hostinger/DNS: http:// -> https:// and www.parcharindia.com -> parcharindia.com.",
+          "effort": "Low",
+          "surface": "Hosting/DNS",
+          "verify_check": "Verify single-hop 301 from http:// and https://www. to https://parcharindia.com/."
+        },
+        {
+          "title": "HSTS missing and CSP missing script-src/object-src/base-uri",
+          "severity": "Medium",
+          "description": "Live response lacks Strict-Transport-Security; next.config.mjs sets X-Frame-Options, X-Content-Type-Options, and Referrer-Policy, which were stripped/absent on the CDN 403 challenge page.",
+          "recommendation": "Add Strict-Transport-Security header in next.config.mjs (after HTTPS redirect is verified) and tighten CSP.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Re-run transport_check.py once 200 OK is served and confirm HSTS + nosniff + X-Frame-Options."
+        },
+        {
+          "title": "Dynamic new Date() lastModified in app/sitemap.ts",
+          "severity": "Low",
+          "description": "Every route in app/sitemap.ts sets lastModified to today's build date, even when content hasn't changed, and includes ignored priority/changeFrequency fields.",
+          "recommendation": "Use real git/content update dates per route.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Confirm unchanged routes keep stable lastmod dates across builds."
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 62,
+      "weight": 23,
+      "what_works": [
+        "Authentic story-first positioning rooted in Bhagalpur, Bihar with Hindi/Hinglish/English differentiation.",
+        "Five detailed 5-act Brand Story Blueprints (Tanishq, Helios, Taneira, Mia by Tanishq, Titan Eye+).",
+        "Transparent IT Act 2000 & DPDP Act 2023 Privacy Policy and Terms of Service."
+      ],
+      "findings": [
+        {
+          "title": "Missing founder identity, verified testimonials, and audited stats",
+          "severity": "High",
+          "description": "FOUNDER_CONFIG.fullName and portraitSrc are null, VERIFIED_TESTIMONIALS_CONFIG.testimonials is empty, and VERIFIED_METRICS_CONFIG.verifiedStats is empty in constants/siteContent.ts. This limits E-E-A-T trust signals.",
+          "recommendation": "Add the founder's real name, photo, and bio, plus 3-5 permission-granted client reviews with real names/businesses.",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "About and Home pages render real author/founder attribution and verified quotes."
+        },
+        {
+          "title": "No individual service landing pages or educational blog hub",
+          "severity": "High",
+          "description": "All 6 services live on one /services page using hash anchors (#social-media, #website-design, etc.), which limits ranking for service-specific queries in Bhagalpur and Bihar.",
+          "recommendation": "Create dedicated pages for high-intent services (e.g., /services/branding-bhagalpur, /services/social-media-management, /services/commercial-reels, /services/ai-growth-systems) plus case-study/guide articles.",
+          "effort": "High",
+          "surface": "Codebase/CMS",
+          "verify_check": "Each new URL has unique H1, 600+ useful words, FAQ/proof, and is indexed in sitemap.xml."
+        },
+        {
+          "title": "Legal entity name and Grievance Officer name are generic placeholders",
+          "severity": "Medium",
+          "description": "LEGAL_CONFIG lists 'Parchar India' and 'Founder & Designated Grievance Officer, Parchar India' with full street address still marked [CLIENT INPUT REQUIRED].",
+          "recommendation": "Fill in registered legal entity name, street address, and named Grievance Officer.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Privacy Policy displays complete registered details."
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 55,
+      "weight": 20,
+      "what_works": [
+        "Every main route has a single H1 and logical H2 hierarchy.",
+        "Skip-to-content accessibility link present in app/layout.tsx.",
+        "Unique metadata exported on all App Router page.tsx files."
+      ],
+      "findings": [
+        {
+          "title": "Hardcoded Netlify canonicals on /about, /contact, and /portfolio",
+          "severity": "Critical",
+          "description": "app/about/page.tsx, app/contact/page.tsx, and app/portfolio/page.tsx hardcode 'https://parchar-india.netlify.app/...' instead of using BRAND_CONFIG.website.",
+          "recommendation": "Switch all canonicals to `${BRAND_CONFIG.website}/<path>` after fixing BRAND_CONFIG.website.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Zero occurrences of 'netlify.app' remain in app/, components/, or constants/."
+        },
+        {
+          "title": "Title tags exceed 60 characters on key pages",
+          "severity": "Medium",
+          "description": "Default layout title (69 chars), home title (67 chars), and portfolio title (69 chars) exceed the 50-60 char display target and risk truncation in SERPs.",
+          "recommendation": "Apply the trimmed titles from fixes/03-titles-and-descriptions.csv.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Each page title renders <= 60 characters."
+        },
+        {
+          "title": "Deprecated keywords meta tag in app/layout.tsx",
+          "severity": "Low",
+          "description": "Google ignores meta keywords; maintaining it provides no ranking benefit.",
+          "recommendation": "Remove the keywords array from metadata in app/layout.tsx during cleanup.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "No <meta name=\"keywords\"> rendered."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 58,
+      "weight": 10,
+      "what_works": [
+        "Valid Organization + LocalBusiness @graph JSON-LD implemented in app/layout.tsx.",
+        "Clean openingHoursSpecification and sameAs social profile links."
+      ],
+      "findings": [
+        {
+          "title": "All JSON-LD URLs, @ids, logo, and image point to netlify.app",
+          "severity": "Critical",
+          "description": "Because organizationJsonLd interpolates BRAND_CONFIG.website, Google sees the wrong canonical entity URL.",
+          "recommendation": "Deploy fixes/01-organization-schema.jsonld after updating BRAND_CONFIG.website.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Rich Results Test / Schema Validator reports https://parcharindia.com for all @id and url fields."
+        },
+        {
+          "title": "Missing VideoObject schema for 22 commercial reels and BreadcrumbList on case studies",
+          "severity": "Medium",
+          "description": "constants/videoPortfolio.ts holds 22 reels with duration, dimensions, title, and brand, yet no VideoObject markup exists; /portfolio/[slug] lacks CreativeWork/Article + BreadcrumbList schema.",
+          "recommendation": "Generate VideoObject (for pages with stable public thumbnails/streams) and BreadcrumbList JSON-LD on /portfolio/[slug].",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "Validate JSON-LD syntax on /portfolio and /portfolio/tanishq."
+        },
+        {
+          "title": "Existing FAQPage JSON-LD on /services (Google retired FAQ rich results May 2026)",
+          "severity": "Info",
+          "description": "app/services/page.tsx outputs FAQPage schema. Google retired FAQ rich results for all sites on May 7, 2026. No removal is required, but do not expect FAQ SERP features.",
+          "recommendation": "Leave as-is or keep visible FAQs well-structured for user clarity.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "No action required unless cleaning up unused markup."
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 66,
+      "weight": 10,
+      "what_works": [
+        "next/font/google + local woff2 Devanagari font with display: 'swap'.",
+        "Hero image uses priority prop and Next.js enables AVIF/WebP formats."
+      ],
+      "findings": [
+        {
+          "title": "Heavy animation & font stack (unmeasured live CWV)",
+          "severity": "Medium",
+          "description": "package.json bundles gsap, framer-motion, and lenis simultaneously, and app/layout.tsx loads 4 Google font families plus 3 Devanagari weights. This increases JS/font payload risk for INP and LCP.",
+          "recommendation": "Consolidate to one motion library where possible, prune unused font weights (e.g. Cinzel/Lato), and measure field CrUX/PSI once live bot gate allows checks.",
+          "effort": "Medium",
+          "surface": "Codebase/CMS",
+          "verify_check": "Measure LCP <= 2.5s, INP <= 200ms, CLS <= 0.1 via PageSpeed Insights."
+        },
+        {
+          "title": "Drive video proxy disables caching (cache: 'no-store')",
+          "severity": "Medium",
+          "description": "app/api/drive-video/[id]/route.ts fetches Google Drive upstream with cache: 'no-store', adding TTFB/buffering latency for every reel play.",
+          "recommendation": "Host compressed MP4/HLS reels on a CDN (e.g., Cloudflare R2 / Bunny / Mux) with long cache headers.",
+          "effort": "Medium",
+          "surface": "Hosting/DNS",
+          "verify_check": "Confirm fast first-frame playback and CDN cache hit headers."
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 40,
+      "weight": 10,
+      "what_works": [
+        "Clear brand positioning tagline and concise FAQ answers on /services.",
+        "Explicit English/Hindi/Hinglish framing helps regional query relevance."
+      ],
+      "findings": [
+        {
+          "title": "Brand-name collision with parchar.in (Mumbai) in AI grounding",
+          "severity": "High",
+          "description": "WebSearch grounding proxy merged 'Parchar India' (Bhagalpur, parcharindia.com) with Mumbai-based 'parchar.in'. A graphy.com community page also appears for the query.",
+          "recommendation": "Strengthen entity disambiguation: fix Organization/LocalBusiness schema URLs to parcharindia.com, add foundingDate/alternateName/areaServed, claim Google Business Profile in Bhagalpur, and verify social profile links.",
+          "effort": "Medium",
+          "surface": "Off-Site Accounts",
+          "verify_check": "Re-run 5-6 grounding queries in 30 days and verify Bhagalpur is cleanly separated from Mumbai."
+        },
+        {
+          "title": "Hostinger 403 JS challenge risks blocking AI crawlers",
+          "severity": "High",
+          "description": "Non-browser retrieval fails with HTTP 403 /hcdn-cgi/jschallenge, blocking answer engines that do not run JS challenges.",
+          "recommendation": "Allow verified search & AI bots through WAF/CDN rules and monitor crawl logs.",
+          "effort": "Medium",
+          "surface": "Hosting/DNS",
+          "verify_check": "Verify /robots.txt, /llms.txt, and key HTML routes return HTTP 200 without JS challenge."
+        },
+        {
+          "title": "Missing public/llms.txt and app/manifest.ts",
+          "severity": "Low",
+          "description": "No llms.txt (optional AI-agent summary; ignored by Google Search), no /.well-known discovery files, and no web app manifest found in repo.",
+          "recommendation": "Copy fixes/02-llms.txt to public/llms.txt and add app/manifest.ts.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Confirm /llms.txt returns HTTP 200 text/plain."
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 72,
+      "weight": 5,
+      "what_works": [
+        "Descriptive alt text on HeroSection, ManifestoSection, Navbar, and VideoReelCard.",
+        "Proper sizes attributes and 1200x630 og-image.png present; AVIF/WebP enabled."
+      ],
+      "findings": [
+        {
+          "title": "Oversized source assets in public/",
+          "severity": "Medium",
+          "description": "mascot.png (819.3 KB, 1024x1024 RGB), manifesto-craft.jpg (743.7 KB, 864x1152), hero-desk.jpg (421.2 KB, 1024x576, quality=92), and og-image.png (263.3 KB) can be significantly compressed; brand-lockup.svg (73 KB) is rendered with unoptimized.",
+          "recommendation": "Convert mascot.png/manifesto-craft.jpg/hero-desk.jpg to optimized WebP/AVIF source files (<150 KB each) and optimize SVGs with SVGO.",
+          "effort": "Low",
+          "surface": "Codebase/CMS",
+          "verify_check": "Check transferred image bytes in DevTools Network tab."
+        }
+      ]
+    }
+  ],
+  "keyword_opportunities": {
+    "data_source": "WebSearch",
+    "note": "No GSC/DataForSEO/Keyword Planner credentials configured; numeric volume/KD intentionally null.",
+    "items": [
+      { "keyword": "digital marketing agency in Bhagalpur", "intent": "Commercial/Local", "volume": null, "difficulty": null, "priority": "High" },
+      { "keyword": "branding agency Bihar", "intent": "Commercial/Local", "volume": null, "difficulty": null, "priority": "High" },
+      { "keyword": "social media marketing agency Bhagalpur", "intent": "Commercial/Local", "volume": null, "difficulty": null, "priority": "High" },
+      { "keyword": "commercial reels production Bihar", "intent": "Commercial", "volume": null, "difficulty": null, "priority": "Medium" },
+      { "keyword": "AI marketing automation for local business India", "intent": "Informational/Commercial", "volume": null, "difficulty": null, "priority": "Medium" },
+      { "keyword": "website design company Bhagalpur", "intent": "Commercial/Local", "volume": null, "difficulty": null, "priority": "Medium" }
+    ]
+  },
+  "paa_and_questions": {
+    "data_source": "Question-mining fallback",
+    "items": [
+      "What is the best digital marketing agency in Bhagalpur?",
+      "How much does social media management cost in Bihar?",
+      "How can Bhagalpur silk and jewellery businesses grow online with reels?",
+      "How does story-first branding differ from regular ad agencies?",
+      "What are AI-powered growth systems for small Indian businesses?"
+    ]
+  },
+  "competitor_comparison": {
+    "selection_method": "WebSearch for 'digital marketing agency Bhagalpur Bihar' + brand-collision check",
+    "competitors": [
+      { "name": "DMA Patna", "url": "https://digitalmarketingagencypatna.com", "notes": "Regional Bihar agency targeting Bhagalpur silk/local SEO keywords." },
+      { "name": "Scalify Labs", "url": "https://scalifylabs.com", "notes": "Publishes Bihar/Bhagalpur local pricing & anti-vanity-metrics guides." },
+      { "name": "parchar.in (Mumbai)", "url": "https://parchar.in", "notes": "Brand-name collision merged with Parchar India in AI grounding." }
+    ],
+    "dimensions": ["Dedicated city/service pages", "Pricing transparency", "Portfolio proof", "AI/Entity clarity"]
+  },
+  "content_gaps": [
+    "Dedicated Bhagalpur/Bihar service landing pages (currently all on /services#anchors).",
+    "Transparent starting price ranges / package scope guide (competitors publish INR 15k-50k+ benchmarks).",
+    "Industry-specific playbooks for Bhagalpur silk, jewellery, eyewear, and bridal retail.",
+    "Founder story + real client testimonials + named Grievance Officer for E-E-A-T."
+  ],
+  "ai_readiness": {
+    "summary": "Blocked for non-JS bots at CDN edge; missing llms.txt; entity collision with parchar.in.",
+    "score": 40,
+    "citability_score": 55,
+    "agentic_fraction": "unmeasured (live 403 challenge + browser_ready: false)",
+    "llms_txt": "missing (draft provided in fixes/02-llms.txt)",
+    "crawlers": {
+      "google_search_index": "indexed (via WebSearch)",
+      "non_js_http_clients": "blocked (HTTP 403 /hcdn-cgi/jschallenge)"
+    }
+  },
+  "assistant_visibility": {
+    "tested_date": "2026-12-24",
+    "recheck_date": "2027-01-23",
+    "method": "Search & Entity Grounding Check (WebSearch Proxy)",
+    "disclaimer": "Proxy grounding via web search, not direct scraping of ChatGPT/Perplexity/Gemini UIs.",
+    "queries": [
+      { "query": "\"Parchar India\" Bhagalpur OR parcharindia.com", "result": "Found parcharindia.com + graphy.com community page." },
+      { "query": "site:parcharindia.com", "result": "Indexed pages returned accurately." },
+      { "query": "\"parcharindia\" OR \"parchar india\" instagram linkedin facebook", "result": "Entity merged Bhagalpur with Mumbai (parchar.in collision)." },
+      { "query": "digital marketing agency Bhagalpur Bihar", "result": "Parchar India did not surface in top local/regional results." }
+    ]
+  },
+  "offsite_entity": {
+    "canonical_name": "Parchar India",
+    "alternate_names": ["Parchar India — We Craft Stories"],
+    "profiles": [
+      "https://www.instagram.com/parcharindia",
+      "https://www.facebook.com/parcharindia",
+      "https://www.linkedin.com/company/parcharindia"
+    ],
+    "fact_contradictions": [
+      "AI grounding mixes Parchar India (Bhagalpur) with parchar.in (Mumbai).",
+      "graphy.com learning community surfaced for brand query — confirm ownership."
+    ]
+  },
+  "fix_kit": {
+    "fixes_dir": "fixes/",
+    "unconfirmed_facts": [
+      "Exact street address & GPS coordinates in Bhagalpur 812001",
+      "Founder full legal name & portrait",
+      "Registered legal entity name & named Grievance Officer",
+      "Ownership of graphy.com community",
+      "Verified client testimonials & audited stats",
+      "Contact form backend compatibility on Hostinger"
+    ],
+    "files": [
+      "fixes/01-organization-schema.jsonld",
+      "fixes/02-llms.txt",
+      "fixes/03-titles-and-descriptions.csv",
+      "fixes/README.md"
+    ]
+  },
+  "supplementary": {
+    "backlinks": { "status": "unavailable (no Bing key; Common Crawl timed out)" },
+    "sxo": { "summary": "Strong storytelling aesthetic & reels showcase; lacks transparent INR pricing cues and dedicated service/city landing pages matching commercial search intent." },
+    "visual_mobile": { "status": "unmeasured (browser_ready: false + live 403 challenge)" }
+  },
+  "limitations": [
+    "Live HTML crawl blocked by Hostinger CDN HTTP 403 /hcdn-cgi/jschallenge; never bypassed.",
+    "Full code audit performed directly on the local Next.js 14 repository instead.",
+    "Playwright Chromium unavailable (browser_ready: false), so screenshots and rendered CWV lab tests were skipped.",
+    "No Google Search Console, CrUX, PageSpeed, GA4, Bing Webmaster, Matomo, PostHog, or DataForSEO credentials configured."
+  ],
+  "recheck": {
+    "target_date": "2027-01-23",
+    "checks": [
+      "Confirm 0 occurrences of parchar-india.netlify.app across rendered HTML, robots.txt, and sitemap.xml.",
+      "Verify Hostinger CDN serves HTTP 200 to legitimate crawlers and preview bots.",
+      "Confirm contact form delivers leads reliably on Hostinger.",
+      "Re-run 5-query brand grounding check to confirm Bhagalpur vs Mumbai disambiguation."
+    ]
+  },
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Critical Fixes",
+        "timeframe": "Days 1-3",
+        "items": [
+          "Update BRAND_CONFIG.website to https://parcharindia.com and fix hardcoded Netlify URLs in robots.ts, about, contact, portfolio.",
+          "Fix Hostinger CDN bot challenge rules for verified search/AI/preview bots and enforce HTTP->HTTPS + www->apex 301 redirects.",
+          "Verify and replace Netlify Forms (/__forms.html) submission flow on Hostinger."
+        ]
+      },
+      {
+        "name": "Phase 2: High-Impact Improvements",
+        "timeframe": "Weeks 2-3",
+        "items": [
+          "Deploy updated Organization/LocalBusiness JSON-LD (fixes/01-organization-schema.jsonld) and public/llms.txt.",
+          "Trim titles <= 60 chars, remove deprecated keywords meta, add HSTS header, and use stable sitemap lastmod dates.",
+          "Compress mascot.png, manifesto-craft.jpg, hero-desk.jpg, and og-image.png; verify live CWV once unlocked."
+        ]
+      },
+      {
+        "name": "Phase 3: Content & Authority",
+        "timeframe": "Month 2",
+        "items": [
+          "Create dedicated service landing pages + Bhagalpur/Bihar local guides (silk, jewellery, eyewear).",
+          "Add founder identity, verified client testimonials, Google Business Profile (Bhagalpur), and LocalBusiness citations to separate from parchar.in."
+        ]
+      },
+      {
+        "name": "Phase 4: Monitoring & Iteration",
+        "timeframe": "Ongoing",
+        "items": [
+          "Connect Google Search Console + PageSpeed Insights + Bing Webmaster / IndexNow.",
+          "Capture seo-drift baseline once live 200 OK is accessible and recheck AI grounding on 2027-01-23."
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/",
+    "fixes_dir": "fixes/"
+  }
+}

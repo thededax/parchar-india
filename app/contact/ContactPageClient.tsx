@@ -30,15 +30,34 @@ const SERVICE_OPTIONS = [
   { value: 'custom', label: 'Custom Scope / Free 30-Min Call' },
 ]
 
+type InvalidField = 'name' | 'contact' | 'message' | 'consent' | null
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const PHONE_ALLOWLIST_REGEX = /^[+\d\s().-]+$/
+
+function sanitizeServiceParam(value: string | null): string {
+  if (!value) return ''
+  const normalized = value.trim().toLowerCase()
+  return SERVICE_OPTIONS.some((opt) => opt.value === normalized) ? normalized : ''
+}
+
+function isValidContactValue(value: string): boolean {
+  const trimmed = value.trim()
+  if (EMAIL_REGEX.test(trimmed)) return true
+  if (!PHONE_ALLOWLIST_REGEX.test(trimmed)) return false
+  const digits = trimmed.replace(/\D/g, '')
+  return digits.length >= 7 && digits.length <= 15
+}
+
 export default function ContactPageClient() {
   const searchParams = useSearchParams()
-  const prefilledService = searchParams.get('service') || ''
+  const prefilledService = searchParams.get('service')
 
   const [form, setForm] = useState({
     name: '',
     contact: '',
     business: '',
-    service: prefilledService,
+    service: sanitizeServiceParam(prefilledService),
     message: '',
     consent: false,
     botField: '',
@@ -46,9 +65,19 @@ export default function ContactPageClient() {
 
   const [formState, setFormState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
+  const [invalidField, setInvalidField] = useState<InvalidField>(null)
   const [copiedEmail, setCopiedEmail] = useState(false)
 
   const heroRef = useRef<HTMLHeadingElement>(null)
+  const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimeoutRef.current) {
+        clearTimeout(copiedTimeoutRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (!heroRef.current) return
@@ -66,18 +95,30 @@ export default function ContactPageClient() {
   }, [])
 
   useEffect(() => {
-    if (prefilledService) {
-      const normalized = prefilledService.toLowerCase()
-      const matched = SERVICE_OPTIONS.find((opt) => opt.value === normalized)
-      setForm((prev) => ({ ...prev, service: matched ? matched.value : normalized }))
-    }
+    setForm((prev) => ({
+      ...prev,
+      service: sanitizeServiceParam(prefilledService),
+    }))
   }, [prefilledService])
+
+  const handleFieldChange = <K extends keyof typeof form>(field: K, value: (typeof form)[K]) => {
+    setForm((prev) => ({ ...prev, [field]: value }))
+    setErrorMessage('')
+    setInvalidField(null)
+    setFormState((prev) => (prev === 'error' ? 'idle' : prev))
+  }
 
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(BRAND.email)
+      if (copiedTimeoutRef.current) {
+        clearTimeout(copiedTimeoutRef.current)
+      }
       setCopiedEmail(true)
-      setTimeout(() => setCopiedEmail(false), 2500)
+      copiedTimeoutRef.current = setTimeout(() => {
+        setCopiedEmail(false)
+        copiedTimeoutRef.current = null
+      }, 2500)
     } catch {
       // Fallback ignored if clipboard blocked
     }
@@ -96,21 +137,41 @@ export default function ContactPageClient() {
     ]
       .filter(Boolean)
       .join('\n')
-    return `https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(text)}`
+    const whatsappDigits = BRAND.whatsapp.replace(/\D/g, '')
+    return `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(text)}`
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setErrorMessage('')
+    if (formState === 'sending') return
 
-    if (!form.name.trim() || !form.contact.trim() || !form.message.trim()) {
+    setErrorMessage('')
+    setInvalidField(null)
+
+    if (form.name.trim().length < 2) {
       setFormState('error')
-      setErrorMessage('Please fill in your name, phone or email, and a short note about your business.')
+      setInvalidField('name')
+      setErrorMessage('Please enter your name (at least 2 characters).')
+      return
+    }
+
+    if (!isValidContactValue(form.contact)) {
+      setFormState('error')
+      setInvalidField('contact')
+      setErrorMessage('Please enter a valid phone/WhatsApp number (7–15 digits) or email address.')
+      return
+    }
+
+    if (form.message.trim().length < 5) {
+      setFormState('error')
+      setInvalidField('message')
+      setErrorMessage('Please share a brief note about your business and goals (at least 5 characters).')
       return
     }
 
     if (!form.consent) {
       setFormState('error')
+      setInvalidField('consent')
       setErrorMessage('Please confirm consent so we can process your inquiry under our Privacy Policy.')
       return
     }
@@ -230,6 +291,9 @@ export default function ContactPageClient() {
                         {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
                         {copiedEmail ? 'Copied' : 'Copy'}
                       </button>
+                      <span className="sr-only" role="status" aria-live="polite">
+                        {copiedEmail ? `${BRAND.email} copied to clipboard` : ''}
+                      </span>
                     </div>
                   </div>
                 </li>
@@ -354,6 +418,8 @@ export default function ContactPageClient() {
                       consent: false,
                       botField: '',
                     })
+                    setErrorMessage('')
+                    setInvalidField(null)
                     setFormState('idle')
                   }}
                   className="font-lato font-black text-xs uppercase tracking-widest text-vintage-maroon underline underline-offset-4 hover:text-vintage-amber-d py-2"
@@ -378,7 +444,7 @@ export default function ContactPageClient() {
                     <input
                       name="bot-field"
                       value={form.botField}
-                      onChange={(e) => setForm((prev) => ({ ...prev, botField: e.target.value }))}
+                      onChange={(e) => handleFieldChange('botField', e.target.value)}
                     />
                   </label>
                 </p>
@@ -405,8 +471,11 @@ export default function ContactPageClient() {
                     name="name"
                     type="text"
                     required
+                    autoComplete="name"
+                    aria-invalid={invalidField === 'name'}
+                    aria-describedby={invalidField === 'name' ? 'contact-form-error' : undefined}
                     value={form.name}
-                    onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                    onChange={(e) => handleFieldChange('name', e.target.value)}
                     className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors placeholder:text-vintage-charcoal/40"
                     placeholder="e.g., Ananya Verma"
                   />
@@ -425,8 +494,10 @@ export default function ContactPageClient() {
                     name="contact"
                     type="text"
                     required
+                    aria-invalid={invalidField === 'contact'}
+                    aria-describedby={invalidField === 'contact' ? 'contact-form-error' : undefined}
                     value={form.contact}
-                    onChange={(e) => setForm((prev) => ({ ...prev, contact: e.target.value }))}
+                    onChange={(e) => handleFieldChange('contact', e.target.value)}
                     className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors placeholder:text-vintage-charcoal/40"
                     placeholder="+91 98XXX XXXXX or you@business.com"
                   />
@@ -444,8 +515,9 @@ export default function ContactPageClient() {
                     id="contact-business"
                     name="business"
                     type="text"
+                    autoComplete="organization"
                     value={form.business}
-                    onChange={(e) => setForm((prev) => ({ ...prev, business: e.target.value }))}
+                    onChange={(e) => handleFieldChange('business', e.target.value)}
                     className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors placeholder:text-vintage-charcoal/40"
                     placeholder="e.g., Bhagalpur Silk House"
                   />
@@ -463,7 +535,7 @@ export default function ContactPageClient() {
                     id="contact-service"
                     name="service"
                     value={form.service}
-                    onChange={(e) => setForm((prev) => ({ ...prev, service: e.target.value }))}
+                    onChange={(e) => handleFieldChange('service', e.target.value)}
                     className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors"
                   >
                     <option value="">Select a service or plan...</option>
@@ -488,8 +560,10 @@ export default function ContactPageClient() {
                     name="message"
                     rows={4}
                     required
+                    aria-invalid={invalidField === 'message'}
+                    aria-describedby={invalidField === 'message' ? 'contact-form-error' : undefined}
                     value={form.message}
-                    onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
+                    onChange={(e) => handleFieldChange('message', e.target.value)}
                     className="w-full bg-vintage-cream-l border-2 border-vintage-maroon/30 focus:border-vintage-maroon px-4 py-3 font-lato text-vintage-charcoal outline-none transition-colors resize-y placeholder:text-vintage-charcoal/40"
                     placeholder="Tell us what your business does, your city, and what kind of growth you want..."
                   />
@@ -506,10 +580,10 @@ export default function ContactPageClient() {
                       name="consent"
                       type="checkbox"
                       required
+                      aria-invalid={invalidField === 'consent'}
+                      aria-describedby={invalidField === 'consent' ? 'contact-form-error' : undefined}
                       checked={form.consent}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, consent: e.target.checked }))
-                      }
+                      onChange={(e) => handleFieldChange('consent', e.target.checked)}
                       className="mt-1 w-5 h-5 accent-[#7A1E1E] flex-shrink-0 cursor-pointer"
                     />
                     <span>
@@ -528,6 +602,7 @@ export default function ContactPageClient() {
                 {/* Inline Error Feedback + WhatsApp/Email Fallback */}
                 {formState === 'error' && errorMessage && (
                   <div
+                    id="contact-form-error"
                     role="alert"
                     className="bg-vintage-maroon/10 border-2 border-vintage-maroon p-4 text-sm font-lato text-vintage-maroon space-y-3"
                   >

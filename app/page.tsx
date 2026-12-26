@@ -9,11 +9,36 @@ import TestimonialsSection from '@/components/sections/home/TestimonialsSection'
 import FinalCTASection from '@/components/sections/home/FinalCTASection'
 import { BRAND_CONFIG } from '@/constants/siteContent'
 
+const HOME_TITLE = 'Parchar India — Branding & AI Growth Studio in Bhagalpur'
+const HOME_DESCRIPTION =
+  'Story-first branding, commercial reels, web design & AI marketing systems from Bhagalpur, Bihar. Turn your business story into real customer growth.'
+
 export const metadata: Metadata = {
-  title: 'Parchar India — We Craft Stories | Story-First Marketing & AI Growth',
-  description:
-    'Parchar India is a story-first branding, marketing, and AI-powered growth studio in Bhagalpur, Bihar. Every business has a story — we turn yours into growth.',
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
   alternates: { canonical: BRAND_CONFIG.website },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: BRAND_CONFIG.name,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    url: BRAND_CONFIG.website,
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Parchar India — We Craft Stories',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: ['/og-image.png'],
+  },
 }
 
 export default function HomePage() {

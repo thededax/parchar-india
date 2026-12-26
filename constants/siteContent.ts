@@ -16,9 +16,9 @@ export const BRAND_CONFIG = {
   addressLine: 'Bhagalpur, Bihar, India 812001',
   mapsUrl: 'https://maps.google.com/?q=Bhagalpur,Bihar,812001,India',
   phone: '+91 9279483979',
-  whatsapp: '+919279483979',
+  whatsapp: '919279483979',
   email: 'hello@parcharindia.com',
-  website: 'https://parchar-india.netlify.app',
+  website: 'https://parcharindia.com',
   socials: {
     instagram: 'https://www.instagram.com/parcharindia',
     facebook: 'https://www.facebook.com/parcharindia',

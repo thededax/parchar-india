@@ -1,0 +1,71 @@
+{
+  "target": "https://parcharindia.com",
+  "robots_url": "https://parcharindia.com/robots.txt",
+  "declared": [
+    {
+      "url": "https://parchar-india.netlify.app/sitemap.xml",
+      "query_redacted": false
+    }
+  ],
+  "found": [
+    {
+      "url": "https://parcharindia.com/sitemap.xml",
+      "query_redacted": false,
+      "source": "common_path",
+      "status_code": 200,
+      "kind": "urlset",
+      "valid": true,
+      "error": null
+    }
+  ],
+  "checked": [
+    {
+      "url": "https://parchar-india.netlify.app/sitemap.xml",
+      "query_redacted": false,
+      "source": "robots.txt",
+      "status_code": 404,
+      "kind": null,
+      "valid": false,
+      "error": "HTTP 404",
+      "cross_host": true
+    },
+    {
+      "url": "https://parcharindia.com/sitemap.xml",
+      "query_redacted": false,
+      "source": "common_path",
+      "status_code": 200,
+      "kind": "urlset",
+      "valid": true,
+      "error": null
+    },
+    {
+      "url": "https://parcharindia.com/sitemap_index.xml",
+      "query_redacted": false,
+      "source": "common_path",
+      "status_code": 404,
+      "kind": null,
+      "valid": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://parcharindia.com/sitemap-index.xml",
+      "query_redacted": false,
+      "source": "common_path",
+      "status_code": 404,
+      "kind": null,
+      "valid": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://parcharindia.com/wp-sitemap.xml",
+      "query_redacted": false,
+      "source": "common_path",
+      "status_code": 404,
+      "kind": null,
+      "valid": false,
+      "error": "HTTP 404"
+    }
+  ],
+  "warnings": [],
+  "error": null
+}

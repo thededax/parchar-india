@@ -1,11 +1,39 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import ContactPageClient from './ContactPageClient'
+import { BRAND_CONFIG } from '@/constants/siteContent'
+
+const CONTACT_TITLE = 'Contact Parchar India | Book a Free 30-Min Strategy Call'
+const CONTACT_DESCRIPTION =
+  'Start your brand story or AI marketing campaign with Parchar India in Bhagalpur, Bihar. Reach us via WhatsApp, email, or our inquiry form.'
+const CONTACT_URL = `${BRAND_CONFIG.website}/contact`
 
 export const metadata: Metadata = {
-  title: 'Contact Parchar India | Let\'s Build Something Timeless',
-  description: 'Get in touch with Parchar India. Start your next campaign, discuss your brand identity, or request a quote for our marketing services.',
-  alternates: { canonical: 'https://parchar-india.netlify.app/contact' },
+  title: { absolute: CONTACT_TITLE },
+  description: CONTACT_DESCRIPTION,
+  alternates: { canonical: CONTACT_URL },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: BRAND_CONFIG.name,
+    title: CONTACT_TITLE,
+    description: CONTACT_DESCRIPTION,
+    url: CONTACT_URL,
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Parchar India — We Craft Stories',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: CONTACT_TITLE,
+    description: CONTACT_DESCRIPTION,
+    images: ['/og-image.png'],
+  },
 }
 
 export default function ContactPage() {
